@@ -1288,7 +1288,7 @@ body.hubon{overflow:hidden}
 .hub-card .hg{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--ink-3);background:var(--panel-2);border-radius:8px;padding:3px 8px;white-space:nowrap}
 .hub-card .hg:empty{display:none}
 .hub-note{color:var(--ink-3);font-size:12.5px;margin:16px 4px 0;line-height:1.5}
-.hub-out{margin:18px auto 0;display:block;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);border-radius:10px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+.hub-acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.hub-out{margin:18px 0 0;display:block;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);border-radius:10px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
 .side-brand{cursor:pointer}
 .hub-card[hidden]{display:none}
 /* ===/V2=== */
@@ -1313,6 +1313,7 @@ body.hubon{overflow:hidden}
   <div class="side-foot">
     <button type="button" class="snav sx" data-proxy="#installBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Install aplikasi</span></button>
     <button type="button" class="snav sx" data-proxy="#repBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15l3 3 3-3"/></svg><span>Download laporan</span></button>
+    <button type="button" class="snav sx" data-proxy="#pinBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Ganti PIN</button>
     <button type="button" class="snav sx" data-proxy="#usersBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M22 11h-6"/></svg><span>Pengguna</span></button>
     <button type="button" class="snav sx" data-proxy="#setBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Pengaturan</span></button>
     <button type="button" class="snav sx themeBtn" aria-label="Ganti mode"><svg class="ic-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="themeTxt">Mode malam</span></button>
@@ -1335,6 +1336,7 @@ body.hubon{overflow:hidden}
       <button class="btn" id="repBtn" type="button">Download laporan</button>
       <button class="btn" id="setBtn" type="button">Pengaturan</button>
       <button class="btn" id="usersBtn" type="button" style="display:none">Pengguna</button>
+      <button class="btn" id="pinBtn" type="button">Ganti PIN</button>
       <a class="btn" id="sheetBtn" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Buka Spreadsheet</a>
       <a class="btn" id="salesBtn" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:none">Buka Sales Report</a>
       <button class="btn primary" id="addBtn" type="button">+ Tambah prospek</button>
@@ -1508,7 +1510,7 @@ body.hubon{overflow:hidden}
       <div class="hub-card off" data-hub="vo" aria-disabled="true" hidden><span class="hi v">VO</span><span class="ht"><b>Virtual Office</b><small>Kontrak &amp; tagihan sewa</small></span><span class="hg">Segera</span></div>
     </div>
     <p class="hub-note">Bisa pindah kapan saja lewat tombol Prospek / Finance di menu, atau klik logo di kiri atas.</p>
-    <button type="button" class="hub-out" data-hub="out" hidden>Keluar</button>
+    <div class="hub-acts"><button type="button" class="hub-out" data-hub="pin" hidden>Ganti PIN</button><button type="button" class="hub-out" data-hub="out" hidden>Keluar</button></div>
   </div>
 </div>
 <dialog id="moreDlg" class="sheet" aria-label="Menu">
@@ -1522,6 +1524,7 @@ body.hubon{overflow:hidden}
     <button type="button" class="sheet-item" data-proxy="#salesBtn">Buka Sales Report</button>
     <button type="button" class="sheet-item" data-proxy="#setBtn">Pengaturan</button>
     <button type="button" class="sheet-item" data-proxy="#usersBtn">Pengguna</button>
+    <button type="button" class="sheet-item" data-proxy="#pinBtn">Ganti PIN</button>
     <button type="button" class="sheet-item" data-proxy="#sheetBtn">Buka Spreadsheet</button>
     <button type="button" class="sheet-item themeBtn"><span class="themeTxt">Mode malam</span></button>
     <button type="button" class="sheet-item" data-proxy="#installBtn">Install aplikasi</button>
@@ -1728,6 +1731,20 @@ body.hubon{overflow:hidden}
   <div class="mf"><div style="display:flex;gap:8px;margin-left:auto"><button class="btn" type="button" data-close>Batal</button><button class="btn primary" type="button" id="bulkStart">Mulai</button></div></div>
 </dialog>
 <div class="bulk-bar" id="bulkBar" hidden></div>
+<dialog id="pinDlg" class="paydlg" aria-labelledby="pinTtl">
+  <form id="pinFrm" novalidate>
+    <div class="mh"><h2 id="pinTtl">Ganti PIN</h2><button class="x" type="button" data-close aria-label="Tutup">×</button></div>
+    <div class="mb"><div class="form" style="grid-template-columns:1fr">
+      <label>PIN lama<input id="pOld" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" pattern="[0-9]*"></label>
+      <label>PIN baru (6 angka)<input id="pNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" pattern="[0-9]*"></label>
+      <label>Ulangi PIN baru<input id="pNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" pattern="[0-9]*"></label>
+      <label class="mchk"><input type="checkbox" id="pShow"> Tampilkan PIN</label>
+      <p class="hint">Hindari PIN mudah ditebak seperti 123456, 111111, atau tanggal lahir. Setelah PIN diganti, akun ini otomatis keluar dari perangkat lain.</p>
+      <div class="err" id="pinErr"></div>
+    </div></div>
+    <div class="mf"><div style="display:flex;gap:8px;margin-left:auto"><button class="btn" type="button" data-close>Batal</button><button class="btn primary" type="submit" id="pinSave">Simpan PIN</button></div></div>
+  </form>
+</dialog>
 <dialog id="lqDlg" class="paydlg" aria-labelledby="lqTtl">
   <form id="lqFrm" novalidate>
     <div class="mh"><h2 id="lqTtl">Nilai lead</h2><button class="x" type="button" data-close aria-label="Tutup">×</button></div>
@@ -2133,7 +2150,7 @@ function hubShow(){
   $("#hubTtl").textContent="Halo, "+user.name;
   try{const n=tgLists?(tgLists.fu||[]).length+(tgLists.dp||[]).length+(tgLists.due||[]).length:0;$("#hubPro").textContent=!isAtasan()&&n?n+" tugas":""}catch(e){$("#hubPro").textContent=""}
   const pro=user.pro!==false;
-  $("[data-hub=prospek]").hidden=!pro;$("[data-hub=out]").hidden=pro;
+  $("[data-hub=prospek]").hidden=!pro;$("[data-hub=out]").hidden=pro;$("[data-hub=pin]").hidden=pro;
   $("[data-hub=finance]").href=FIN_URL;$("[data-hub=finance]").hidden=!user.fin;$("[data-hub=vo]").hidden=!user.vo;
   if(!pro&&!user.fin&&!user.vo){$(".hub-q").textContent="Akun ini belum punya akses aplikasi.";$(".hub-note").textContent="Hubungi admin untuk minta akses Prospek, Finance, atau Virtual Office.";$("#hub").hidden=false;document.body.classList.add("hubon");return}
   $(".hub-q").textContent="Mau buka apa?";
@@ -2145,12 +2162,13 @@ function hubHide(){if(user&&user.pro===false)return;$("#hub").hidden=true;docume
 function hubAuto(){
   if(hubDone||!user)return;hubDone=true;
   // akun khusus Finance / Virtual Office: tidak masuk Prospek
-  if(user.pro===false){if(user.fin&&!user.vo){location.replace(FIN_URL);return}hubShow();return}
+  if(user.pro===false){if(user.fin&&!user.vo&&!pinFromUrl){location.replace(FIN_URL);return}hubShow();return}
   if(!hubMulti()||ss_.get("pm_hub")||location.hash==="#p"){ss_.set("pm_hub","1");if(location.hash==="#p")history.replaceState(null,"",location.pathname+location.search);return}
   hubShow();
 }
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-hub=prospek]")){hubHide();return}
+  if(e.target.closest("[data-hub=pin]")){openPin();return}
   if(e.target.closest("[data-hub=out]")){$("#hub").hidden=true;document.body.classList.remove("hubon");hubDone=false;$("#logoutBtn").click();return}
   if(e.target.closest("[data-hub=finance]")){ss_.set("pm_hub","1");return}
   if(e.target.closest(".side-brand")&&hubMulti()){hubShow();return}
@@ -4082,6 +4100,23 @@ $("#bulkBar").addEventListener("click",e=>{
 let quickMode=ls.get("pm_quick",true);
 function setQuick(q){setTimeout(()=>{try{wzPaint()}catch(e){}},0);quickMode=q;$("#frm").classList.toggle("quick",q&&!editingId);$("#qToggle").textContent=q?"Isi lengkap":"Mode cepat";$("#qNote").hidden=!(q&&!editingId);ls.set("pm_quick",q)}
 $("#qToggle").onclick=()=>setQuick(!quickMode);
+/* ---------- ganti PIN sendiri ---------- */
+let pinBack="",pinFromUrl=false;
+function openPin(back){pinBack=back||"";["#pOld","#pNew","#pNew2"].forEach(s=>{$(s).value="";$(s).type="password"});$("#pShow").checked=false;$("#pinErr").textContent="";if($("#moreDlg").open)$("#moreDlg").close();$("#pinDlg").showModal();setTimeout(()=>$("#pOld").focus(),50)}
+$("#pinBtn").onclick=()=>openPin();
+$("#pShow").onchange=()=>["#pOld","#pNew","#pNew2"].forEach(s=>$(s).type=$("#pShow").checked?"text":"password");
+["#pOld","#pNew","#pNew2"].forEach(s=>$(s).addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6)}));
+$("#pinDlg").addEventListener("close",()=>{if(pinBack==="finance"){pinBack="";location.href=FIN_URL}});
+$("#pinFrm").addEventListener("submit",async e=>{
+  e.preventDefault();const o=$("#pOld").value,n=$("#pNew").value,n2=$("#pNew2").value,er=m=>{$("#pinErr").textContent=m};
+  if(!/^\d{6}$/.test(o))return er("Isi PIN lama (6 angka).");if(!/^\d{6}$/.test(n))return er("PIN baru harus 6 angka.");if(n!==n2)return er("Ulangi PIN baru belum sama.");if(n===o)return er("PIN baru tidak boleh sama dengan PIN lama.");
+  if(!navigator.onLine)return er("Ganti PIN butuh koneksi internet.");
+  const b=$("#pinSave");b.disabled=true;b.textContent="Menyimpan…";
+  try{await call("changePin",{old:o,pin:n});toast("PIN berhasil diganti. Pakai PIN baru saat login berikutnya.");$("#pinDlg").close()}
+  catch(x){er(x.code==="UNKNOWN"?"Code.gs Prospek terbaru belum di-deploy.":(x.message||"Gagal mengganti PIN."))}
+  finally{b.disabled=false;b.textContent="Simpan PIN"}
+});
+
 /* ---------- form per halaman di HP ---------- */
 const wzMQ=matchMedia("(max-width:767px)");let wzIdx=0;
 const wzOn=()=>wzMQ.matches;
@@ -4148,6 +4183,8 @@ document.addEventListener("keydown",e=>{const c=e.target.closest&&e.target.close
   $("#fFrom").value=sp.f||"";$("#fTo").value=sp.t||"";periodUI();if(sp.w&&!$("#fWeek").hidden)$("#fWeek").value=sp.w})();
 applySettings();updPaket();render();try{bulkPaint()}catch(e){}
 (function boot(){
+  // ganti PIN dari aplikasi Finance (?gantipin=finance)
+  const gp=new URLSearchParams(location.search).get("gantipin");if(gp){pinFromUrl=true;history.replaceState(null,"",location.pathname);if(token)setTimeout(()=>openPin(gp==="finance"?"finance":""),400)}
   // keluar dari aplikasi Finance (?keluar=1)
   if(new URLSearchParams(location.search).get("keluar")){history.replaceState(null,"",location.pathname);if(token&&navigator.onLine)call("logout").catch(()=>{});showLogin("");return}
   const cached=ls.get(K.data,null);

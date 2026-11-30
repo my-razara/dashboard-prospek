@@ -174,6 +174,7 @@ function route_(q) {
     case 'usersList': return usersList(q.token);
     case 'userAdd': return userAdd(q.token, q.user);
     case 'userResetPin': return userResetPin(q.token, q.name);
+    case 'changePin': return changePin(q.token, q.old, q.pin);
     case 'userUnlock': return userUnlock(q.token, q.name);
     case 'userSetActive': return userSetActive(q.token, q.name, q.active);
     case 'userDelete': return userDelete(q.token, q.name, q.moveTo);
@@ -557,7 +558,7 @@ function ensure_(ss) {
   if (!us) {
     us = ss.insertSheet(SHEET_USER);
     const used = {};
-    const pin = () => { let p; do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (used[p]); used[p] = 1; return p; };
+    const pin = () => { let p; do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (used[p] || weakPin_(p)); used[p] = 1; return p; };
     const rows = [['Nama', 'PIN', 'Peran (admin / atasan / pic)']]
       .concat([['Razan', pin(), 'admin']])
       .concat(['Eko', 'Mayang', 'Deny', 'Yona'].map(n => [n, pin(), 'pic']));
@@ -1446,7 +1447,7 @@ function setupAtasan() {
   const v = last >= 2 ? sh.getRange(2, 1, last - 1, 3).getValues() : [];
   const used = {};
   v.forEach(r => used[String(r[1]).trim()] = 1);
-  const newPin = () => { let p; do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (used[p]); return p; };
+  const newPin = () => { let p; do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (used[p] || weakPin_(p)); return p; };
   const i = v.findIndex(r => norm_(r[0]) === norm_(NAME));
   let pin;
   if (i < 0) {
@@ -1482,7 +1483,7 @@ function newPin_(users) {
   const used = {};
   users.forEach(u => used[u.pin] = 1);
   let p;
-  do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (used[p]);
+  do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (used[p] || weakPin_(p));
   return p;
 }
 
@@ -1607,6 +1608,36 @@ function userDelete(token, name, moveTo) {
     if (moved) salesSafe_(ss);
     return { moved: moved, ver: v.ver };
   } finally { lock.releaseLock(); }
+}
+
+// pengguna mengganti PIN sendiri; perangkat lain yang login dengan akun ini otomatis keluar
+function changePin(token, oldPin, newPin) {
+  const u = auth_(token), c = CacheService.getScriptCache(), k = 'CP_' + norm_(u.name);
+  const tries = Number(c.get(k) || 0);
+  if (tries >= 5) throw new Error('Terlalu banyak percobaan. Coba lagi 15 menit lagi.');
+  oldPin = String(oldPin || ''); newPin = String(newPin || '');
+  if (oldPin !== u.pin) { c.put(k, String(tries + 1), 900); throw new Error('PIN lama salah'); }
+  if (!/^\d{6}$/.test(newPin)) throw new Error('PIN baru harus 6 angka');
+  if (newPin === oldPin) throw new Error('PIN baru tidak boleh sama dengan PIN lama');
+  if (weakPin_(newPin)) throw new Error('PIN terlalu mudah ditebak (mis. 123456 / 111111). Pilih kombinasi lain.');
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    userSheet_(ss_()).getRange(u.row, 2).setNumberFormat('@').setValue(newPin);
+    c.remove(k);
+    const props = PropertiesService.getScriptProperties(), all = props.getProperties();
+    Object.keys(all).forEach(t => {
+      if (t.indexOf('T_') !== 0 || t === 'T_' + token) return;
+      try { if (norm_(JSON.parse(all[t]).n) === norm_(u.name)) props.deleteProperty(t); } catch (e) {}
+    });
+    return true;
+  } finally { lock.releaseLock(); }
+}
+
+function weakPin_(p) {
+  if (/^(\d)\1{5}$/.test(p)) return true;                       // 111111
+  if ('0123456789012345'.indexOf(p) >= 0 || '9876543210987654'.indexOf(p) >= 0) return true;   // 123456 / 654321
+  if (/^(\d\d)\1\1$/.test(p) || /^(\d{3})\1$/.test(p)) return true;   // 121212 / 123123
+  return ['112233', '001122', '102030', '147258', '159753', '246810', '135790', '111222', '000111', '123321', '654456'].indexOf(p) >= 0;
 }
 
 function logoutAll_(name) {
