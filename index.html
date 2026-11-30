@@ -2185,7 +2185,7 @@ function applyRole(){
   $("#boss").hidden=!isAtasan();
   if(isAtasan()){if(user.salesUrl){$("#bossSales").href=user.salesUrl;$("#bossSales").style.display=""}else $("#bossSales").style.display="none";
     if(["tugas","fu"].includes(document.body.dataset.view))setView("home")}
-  $("#setBtn").style.display=o?"":"none";$("#usersBtn").style.display=o?"":"none";$("#pinBtn").style.display=a?"":"none";
+  $("#setBtn").style.display=o?"":"none";$("#usersBtn").style.display=o?"":"none";$("#pinBtn").style.display=o?"":"none";
   $("#sheetBtn").style.display=o&&user.sheetUrl?"":"none";if(o&&user.sheetUrl)$("#sheetBtn").href=user.sheetUrl;
   $("#salesBtn").style.display=a&&user.salesUrl?"":"none";if(a&&user.salesUrl)$("#salesBtn").href=user.salesUrl;
   $("#pbPic").style.display=a?"":"none";if(!a)$("#fPic").value="";
