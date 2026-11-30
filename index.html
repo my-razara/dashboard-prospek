@@ -337,6 +337,22 @@ body:not([data-view="sebaran"]) [data-mv="sebaran"]{display:none!important}
 .grid2>.card{margin-bottom:16px}
 .vtitle{display:none}
 #frm.quick .qh{display:none!important}
+/* form per halaman (HP) */
+.wz-top,.wz-only{display:none}
+#frm.wz .wz-top{display:block;margin:-2px 0 14px}
+#frm.wz .wz-top .wz-t{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink-3);font-weight:600}
+#frm.wz .wz-top .wz-t b{color:var(--ink);font-size:15px}
+#frm.wz .wz-bar{height:5px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
+#frm.wz .wz-bar i{display:block;height:100%;background:var(--step);border-radius:4px;transition:width .2s}
+#frm.wz .mb>.sec:not(.wz-on){display:none!important}
+#frm.wz .sec.wz-p1 [data-pg2]{display:none!important}
+#frm.wz .sec.wz-p2 .form>:not([data-pg2]){display:none!important}
+#frm.wz .sec.wz-on>h4{display:none}
+#frm.wz:not(.wz-first) .qbar,#frm.wz:not(.wz-first) .req-note{display:none}
+#frm.wz .wz-only{display:inline-flex;align-items:center;justify-content:center}
+#frm.wz{display:flex;flex-direction:column}#frm.wz .mb{flex:1 1 auto;min-height:0;overflow-y:auto}#frm.wz .mf{flex:none}
+#frm.wz .mf .wz-hide{display:none!important}
+
 .qbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--step-soft)}
 .qbar .hint{color:var(--accent-ink);font-weight:600}
 #qNote[hidden]+#qToggle{margin-left:auto}
@@ -1272,6 +1288,7 @@ body.hubon{overflow:hidden}
 .hub-card .hg{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--ink-3);background:var(--panel-2);border-radius:8px;padding:3px 8px;white-space:nowrap}
 .hub-card .hg:empty{display:none}
 .hub-note{color:var(--ink-3);font-size:12.5px;margin:16px 4px 0;line-height:1.5}
+.hub-out{margin:18px auto 0;display:block;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);border-radius:10px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
 .side-brand{cursor:pointer}
 .hub-card[hidden]{display:none}
 /* ===/V2=== */
@@ -1490,6 +1507,7 @@ body.hubon{overflow:hidden}
       <div class="hub-card off" data-hub="vo" aria-disabled="true" hidden><span class="hi v">VO</span><span class="ht"><b>Virtual Office</b><small>Kontrak &amp; tagihan sewa</small></span><span class="hg">Segera</span></div>
     </div>
     <p class="hub-note">Bisa pindah kapan saja lewat tombol Prospek / Finance di menu, atau klik logo di kiri atas.</p>
+    <button type="button" class="hub-out" data-hub="out" hidden>Keluar</button>
   </div>
 </div>
 <dialog id="moreDlg" class="sheet" aria-label="Menu">
@@ -1515,6 +1533,7 @@ body.hubon{overflow:hidden}
   <form id="frm" novalidate>
     <div class="mh"><h2 id="dlgTitle">Tambah prospek</h2><span class="mh-act"><button class="btn sm" type="button" id="invFromForm">Lihat invoice</button><button class="x" type="button" data-close aria-label="Tutup">×</button></span></div>
     <div class="mb">
+      <div class="wz-top" aria-live="polite"><div class="wz-t"><b id="wzName"></b><span id="wzNum"></span></div><div class="wz-bar"><i id="wzBar"></i></div></div>
       <div class="qbar"><span class="hint" id="qNote">Mode cepat: cukup isi data utama. Detail invoice & keuangan bisa dilengkapi nanti.</span><button class="btn sm" type="button" id="qToggle">Isi lengkap</button></div>
       <p class="req-note">Kolom bertanda <span class="rq">*</span> wajib diisi. Kolom lainnya boleh dikosongkan.</p>
       <div class="sec"><h4>Data prospek</h4>
@@ -1595,9 +1614,11 @@ body.hubon{overflow:hidden}
     </div>
     <div class="mf">
       <button class="btn danger" type="button" id="delBtn">Hapus</button>
+      <button class="btn wz-only" type="button" id="wzPrev">‹ Kembali</button>
       <div style="display:flex;gap:8px;margin-left:auto">
-        <button class="btn" type="button" data-close>Batal</button>
+        <button class="btn" type="button" data-close id="wzCancel">Batal</button>
         <button class="btn primary" type="submit" id="saveBtn">Simpan</button>
+        <button class="btn primary wz-only" type="button" id="wzNext">Lanjut ›</button>
       </div>
     </div>
   </form>
@@ -2110,19 +2131,26 @@ function hubShow(){
   $("#hubDate").textContent=H[d.getUTCDay()]+", "+d.getUTCDate()+" "+B[d.getUTCMonth()]+" "+d.getUTCFullYear();
   $("#hubTtl").textContent="Halo, "+user.name;
   try{const n=tgLists?(tgLists.fu||[]).length+(tgLists.dp||[]).length+(tgLists.due||[]).length:0;$("#hubPro").textContent=!isAtasan()&&n?n+" tugas":""}catch(e){$("#hubPro").textContent=""}
+  const pro=user.pro!==false;
+  $("[data-hub=prospek]").hidden=!pro;$("[data-hub=out]").hidden=pro;
   $("[data-hub=finance]").href=FIN_URL;$("[data-hub=finance]").hidden=!user.fin;$("[data-hub=vo]").hidden=!user.vo;
+  if(!pro&&!user.fin&&!user.vo){$(".hub-q").textContent="Akun ini belum punya akses aplikasi.";$(".hub-note").textContent="Hubungi admin untuk minta akses Prospek, Finance, atau Virtual Office.";$("#hub").hidden=false;document.body.classList.add("hubon");return}
+  $(".hub-q").textContent="Mau buka apa?";
   $(".hub-note").textContent=user.fin?"Bisa pindah kapan saja lewat tombol Prospek / Finance di menu, atau klik logo di kiri atas.":"Bisa kembali ke halaman ini kapan saja dengan klik logo di kiri atas.";
   $("#hub").hidden=false;document.body.classList.add("hubon");
 }
-const hubMulti=()=>!!(user&&(user.fin||user.vo));   // punya lebih dari 1 modul
-function hubHide(){$("#hub").hidden=true;document.body.classList.remove("hubon");ss_.set("pm_hub","1")}
+const hubMulti=()=>!!(user&&(user.fin||user.vo||user.pro===false));   // punya lebih dari 1 modul / bukan pengguna Prospek
+function hubHide(){if(user&&user.pro===false)return;$("#hub").hidden=true;document.body.classList.remove("hubon");ss_.set("pm_hub","1")}
 function hubAuto(){
   if(hubDone||!user)return;hubDone=true;
+  // akun khusus Finance / Virtual Office: tidak masuk Prospek
+  if(user.pro===false){if(user.fin&&!user.vo){location.replace(FIN_URL);return}hubShow();return}
   if(!hubMulti()||ss_.get("pm_hub")||location.hash==="#p"){ss_.set("pm_hub","1");if(location.hash==="#p")history.replaceState(null,"",location.pathname+location.search);return}
   hubShow();
 }
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-hub=prospek]")){hubHide();return}
+  if(e.target.closest("[data-hub=out]")){$("#hub").hidden=true;document.body.classList.remove("hubon");hubDone=false;$("#logoutBtn").click();return}
   if(e.target.closest("[data-hub=finance]")){ss_.set("pm_hub","1");return}
   if(e.target.closest(".side-brand")&&hubMulti()){hubShow();return}
 });
@@ -2187,7 +2215,7 @@ $("#loginFrm").addEventListener("submit",async e=>{
     if(!owner||norm(owner.name)!==norm(d.user.name)){queue=[];ls.del(K.q)}
     ls.set(LAST_NAME,d.user.name);
     token=d.token;ls.set(K.tok,token);loadData(d);$("#login").hidden=true;toast("Halo, "+d.user.name);sync();
-    if(new URLSearchParams(location.search).get("ke")==="finance"&&d.user.fin){location.replace(FIN_URL);return}
+    if(d.user.fin&&(new URLSearchParams(location.search).get("ke")==="finance"||(d.user.pro===false&&!d.user.vo))){location.replace(FIN_URL);return}
   }catch(err){const c=String(err.code||""),k=c.split(":")[0],x=+c.split(":")[1]||0;
     $("#lPin").value="";
     if(k==="LOCK")lockLogin(x||15);
@@ -2622,7 +2650,7 @@ function openForm(id){
   showAutoWeek();
   $("#multiWrap").hidden=!!p;$("#multiOn").checked=false;$("#multiBox").hidden=true;F.ptList.value="";$("#ptOneWrap").classList.remove("mhide");
   invFormFill(d,p);
-  updSum();dlg.showModal();F.nama.focus();
+  updSum();dlg.showModal();wzStart();if(!wzOn())F.nama.focus();
 }
 $("#addBtn").onclick=()=>openForm();
 $("#multiOn").addEventListener("change",e=>{const on=e.target.checked;$("#multiBox").hidden=!on;$("#ptOneWrap").classList.toggle("mhide",on);if(on){if(F.perusahaan.value&&!F.ptList.value)F.ptList.value=F.perusahaan.value+"\n";setTimeout(()=>F.ptList.focus(),0)}});
@@ -3871,8 +3899,8 @@ function usrPaint(){
     const p={id:u.name,nama:u.name};
     return `<div class="usr-row${u.active?"":" off"}"><span class="ini ${iniCls(p)}">${esc(initials(p))}</span>
       <div class="usr-m"><b>${esc(u.name)}${self?` <small>(kamu)</small>`:""}</b><small>${esc(u.email||"email belum diisi")}</small>
-        <span class="usr-tags"><span class="tg ${u.role==="admin"?"fu":u.role==="atasan"?"dp":"mut"}">${ROLE_L[u.role]||u.role}</span>${u.active?"":`<span class="tg late">Nonaktif</span>`}${u.locked?`<span class="tg dp">Terkunci ${u.locked} mnt</span>`:""}${u.data?`<span class="tg mut">${u.data} data</span>`:""}${u.fin?`<span class="tg ok">Finance: ${u.fin==="kelola"?"Kelola":"Lihat"}${u.finPt?" · "+esc(u.finPt):""}</span>`:""}${u.vo?`<span class="tg dp">VO: ${u.vo==="kelola"?"Kelola":"Lihat"}</span>`:""}</span>
-        ${u.role==="admin"||!u.active?"":`<span class="usr-fin"><select data-fin="${esc(u.name)}" aria-label="Akses Finance ${esc(u.name)}"><option value=""${u.fin?"":" selected"}>Tanpa Finance</option><option value="lihat"${u.fin==="lihat"?" selected":""}>Finance: lihat saja</option><option value="kelola"${u.fin==="kelola"?" selected":""}>Finance: kelola</option></select><select data-vo="${esc(u.name)}" aria-label="Akses Virtual Office ${esc(u.name)}"><option value=""${u.vo?"":" selected"}>Tanpa Virtual Office</option><option value="lihat"${u.vo==="lihat"?" selected":""}>VO: lihat saja</option><option value="kelola"${u.vo==="kelola"?" selected":""}>VO: kelola</option></select><select data-finpt="${esc(u.name)}" aria-label="PT Finance ${esc(u.name)}"${u.fin?"":" hidden"}><option value="">Semua PT</option>${(settings.brands||[]).map(b=>`<option${norm(b)===norm(u.finPt)?" selected":""}>${esc(b)}</option>`).join("")}</select></span>`}</div>
+        <span class="usr-tags"><span class="tg ${u.role==="admin"?"fu":u.role==="atasan"?"dp":"mut"}">${ROLE_L[u.role]||u.role}</span>${u.active?"":`<span class="tg late">Nonaktif</span>`}${u.locked?`<span class="tg dp">Terkunci ${u.locked} mnt</span>`:""}${u.data?`<span class="tg mut">${u.data} data</span>`:""}${u.fin?`<span class="tg ok">Finance: ${u.fin==="kelola"?"Kelola":"Lihat"}${u.finPt?" · "+esc(u.finPt):""}</span>`:""}${u.vo?`<span class="tg dp">VO: ${u.vo==="kelola"?"Kelola":"Lihat"}</span>`:""}${u.pro===false?`<span class="tg mut">Tanpa Prospek</span>`:""}</span>
+        ${u.role==="admin"||!u.active?"":`<span class="usr-fin"><select data-pro="${esc(u.name)}" aria-label="Akses Prospek ${esc(u.name)}"><option value="1"${u.pro!==false?" selected":""}>Prospek: ya</option><option value="0"${u.pro===false?" selected":""}>Tanpa Prospek</option></select><select data-fin="${esc(u.name)}" aria-label="Akses Finance ${esc(u.name)}"><option value=""${u.fin?"":" selected"}>Tanpa Finance</option><option value="lihat"${u.fin==="lihat"?" selected":""}>Finance: lihat saja</option><option value="kelola"${u.fin==="kelola"?" selected":""}>Finance: kelola</option></select><select data-vo="${esc(u.name)}" aria-label="Akses Virtual Office ${esc(u.name)}"><option value=""${u.vo?"":" selected"}>Tanpa Virtual Office</option><option value="lihat"${u.vo==="lihat"?" selected":""}>VO: lihat saja</option><option value="kelola"${u.vo==="kelola"?" selected":""}>VO: kelola</option></select><select data-finpt="${esc(u.name)}" aria-label="PT Finance ${esc(u.name)}"${u.fin?"":" hidden"}><option value="">Semua PT</option>${(settings.brands||[]).map(b=>`<option${norm(b)===norm(u.finPt)?" selected":""}>${esc(b)}</option>`).join("")}</select></span>`}</div>
       <div class="usr-a">${u.locked?`<button type="button" class="btn sm" data-ua="unlock" data-n="${esc(u.name)}">Buka kunci</button>`:""}<button type="button" class="btn sm" data-ua="reset" data-n="${esc(u.name)}">Reset PIN</button>${self?"":`<button type="button" class="btn sm" data-ua="${u.active?"off":"on"}" data-n="${esc(u.name)}">${u.active?"Nonaktifkan":"Aktifkan"}</button><button type="button" class="btn sm danger" data-ua="del" data-n="${esc(u.name)}">Hapus</button>`}</div></div>`}).join("");
 }
 function usrShowPin(r,kind){
@@ -3896,6 +3924,11 @@ $("#usrAdd").addEventListener("submit",async e=>{
 });
 let udName="";
 $("#usrList").addEventListener("change",async e=>{
+  const ps=e.target.closest("[data-pro]");
+  if(ps){const n=ps.dataset.pro,v=ps.value==="1";ps.disabled=true;$("#usrErr").textContent="";
+    try{await call("userSetPro",{name:n,pro:v});toast(v?`${n}: bisa buka Prospek`:`${n}: akun khusus Finance / Virtual Office (tanpa Prospek)`);await usrLoad()}
+    catch(err){$("#usrErr").textContent=err.code==="UNKNOWN"?"Code.gs terbaru belum di-deploy.":(err.message||"Gagal menyimpan.");ps.disabled=false}
+    return}
   const vs=e.target.closest("[data-vo]");
   if(vs){const n=vs.dataset.vo,v=vs.value;vs.disabled=true;$("#usrErr").textContent="";
     try{await call("userSetVo",{name:n,vo:v});toast(v?`${n}: akses Virtual Office ${v==="kelola"?"kelola":"lihat saja"}`:`${n}: akses Virtual Office dicabut`);await usrLoad()}
@@ -4042,8 +4075,45 @@ $("#bulkBar").addEventListener("click",e=>{
 });
 // ---------- input cepat ----------
 let quickMode=ls.get("pm_quick",true);
-function setQuick(q){quickMode=q;$("#frm").classList.toggle("quick",q&&!editingId);$("#qToggle").textContent=q?"Isi lengkap":"Mode cepat";$("#qNote").hidden=!(q&&!editingId);ls.set("pm_quick",q)}
+function setQuick(q){setTimeout(()=>{try{wzPaint()}catch(e){}},0);quickMode=q;$("#frm").classList.toggle("quick",q&&!editingId);$("#qToggle").textContent=q?"Isi lengkap":"Mode cepat";$("#qNote").hidden=!(q&&!editingId);ls.set("pm_quick",q)}
 $("#qToggle").onclick=()=>setQuick(!quickMode);
+/* ---------- form per halaman di HP ---------- */
+const wzMQ=matchMedia("(max-width:767px)");let wzIdx=0;
+const wzOn=()=>wzMQ.matches;
+(function wzMark(){const f=frm.querySelector(".sec .form");if(!f)return;let on=false;[...f.children].forEach(el=>{if(el.querySelector&&el.querySelector('[name="layanan"]'))on=true;if(on)el.setAttribute("data-pg2","")})})();
+function wzPages(){
+  const out=[];frm.querySelectorAll(".mb>.sec").forEach((s,i)=>{if(s.hidden)return;if(frm.classList.contains("quick")&&s.classList.contains("qh"))return;
+    const t=(s.querySelector("h4")||{}).firstChild;const nm=t?String(t.textContent).trim():"";
+    if(i===0){out.push({s,p:1,t:"Data kontak"});out.push({s,p:2,t:"Layanan"})}else out.push({s,t:nm})});
+  return out;
+}
+function wzPaint(){
+  frm.classList.toggle("wz",wzOn());const P=wzPages();
+  frm.querySelectorAll(".mb>.sec").forEach(s=>s.classList.remove("wz-on","wz-p1","wz-p2"));
+  if(!wzOn()){$("#delBtn").classList.remove("wz-hide");$("#saveBtn").classList.add("primary");return}
+  wzIdx=Math.max(0,Math.min(wzIdx,P.length-1));const c=P[wzIdx],last=wzIdx===P.length-1;
+  c.s.classList.add("wz-on");if(c.p)c.s.classList.add("wz-p"+c.p);
+  frm.classList.toggle("wz-first",wzIdx===0);
+  $("#wzName").textContent=c.t;$("#wzNum").textContent=`Langkah ${wzIdx+1} dari ${P.length}`;$("#wzBar").style.width=((wzIdx+1)/P.length*100)+"%";
+  $("#wzPrev").classList.toggle("wz-hide",wzIdx===0);$("#wzCancel").classList.toggle("wz-hide",wzIdx>0);
+  $("#wzNext").classList.toggle("wz-hide",last);$("#saveBtn").classList.toggle("primary",last);
+  $("#delBtn").classList.toggle("wz-hide",!last||$("#delBtn").style.visibility==="hidden");
+  const mb=frm.querySelector(".mb");if(mb)mb.scrollTop=0;
+}
+function wzStart(){wzIdx=0;wzPaint()}
+function wzCheck(){ // isian wajib di halaman ini
+  const v=k=>String(F[k].value||"").trim(),P=wzPages(),c=P[wzIdx];if(!c||c.s!==frm.querySelector(".mb>.sec"))return "";
+  if(c.p===1){if(!v("nama"))return ["Isi nama kontak dulu.",F.nama];if(!v("sumber"))return ["Pilih sumber iklan.",F.sumber];if(isOtherSrc()&&!sumberVal())return ["Ketik sumber lainnya dulu.",F.sumberLain];if(isAdmin()&&!v("pic"))return ["Pilih PIC.",F.pic];if(!v("created"))return ["Isi tanggal masuk.",F.created]}
+  if(c.p===2){if(!v("layanan"))return ["Pilih layanan.",F.layanan];if(Array.isArray(paketFor(v("layanan")))&&!v("paket"))return ["Pilih paket untuk layanan "+v("layanan")+".",F.paket]}
+  return "";
+}
+$("#wzNext").onclick=()=>{const e=wzCheck();if(e){$("#err").textContent=e[0];e[1].focus();return}$("#err").textContent="";wzIdx++;wzPaint()};
+$("#wzPrev").onclick=()=>{$("#err").textContent="";wzIdx--;wzPaint()};
+// kalau simpan gagal karena isian wajib, lompat ke halamannya
+frm.addEventListener("submit",()=>{if(!wzOn())return;setTimeout(()=>{if(!$("#err").textContent)return;const a=document.activeElement;if(!a||!frm.contains(a))return;const P=wzPages(),i=P.findIndex(x=>x.s.contains(a)&&(!x.p||(x.p===2)===!!a.closest("[data-pg2]")));if(i>=0&&i!==wzIdx){wzIdx=i;wzPaint();a.focus()}},0)});
+F.sumber.addEventListener("change",()=>setTimeout(wzPaint,0));
+wzMQ.addEventListener("change",()=>{if(dlg.open)wzPaint()});
+
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2200)}
 // ---------- mobile ----------
 const isMobile=()=>window.matchMedia?window.matchMedia("(max-width:767px)").matches:false;
@@ -4073,6 +4143,8 @@ document.addEventListener("keydown",e=>{const c=e.target.closest&&e.target.close
   $("#fFrom").value=sp.f||"";$("#fTo").value=sp.t||"";periodUI();if(sp.w&&!$("#fWeek").hidden)$("#fWeek").value=sp.w})();
 applySettings();updPaket();render();try{bulkPaint()}catch(e){}
 (function boot(){
+  // keluar dari aplikasi Finance (?keluar=1)
+  if(new URLSearchParams(location.search).get("keluar")){history.replaceState(null,"",location.pathname);if(token&&navigator.onLine)call("logout").catch(()=>{});showLogin("");return}
   const cached=ls.get(K.data,null);
   if(token&&cached&&cached.user){
     // buka instan dari data di perangkat, lalu sinkron di belakang

@@ -179,6 +179,7 @@ function route_(q) {
     case 'userDelete': return userDelete(q.token, q.name, q.moveTo);
     case 'userSetFin': return userSetFin(q.token, q.name, q.fin, q.finPt);
     case 'userSetVo': return userSetVo(q.token, q.name, q.vo);
+    case 'userSetPro': return userSetPro(q.token, q.name, q.pro);
     case 'finWho': return finWho(q.token);
     case 'finPayments': return finPayments(q.token, q.from);
   }
@@ -232,7 +233,7 @@ function getAll(token) {
 // Menyimpan banyak perubahan sekaligus (antrean dari mode offline) dalam satu kunci
 function batch(token, ops) {
   const u = auth_(token);
-  if (u.role === 'atasan') throw new Error('FORBIDDEN');
+  if (u.role === 'atasan' || !u.pro) throw new Error('FORBIDDEN');
   if (!Array.isArray(ops)) throw new Error('Data tidak valid');
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -352,6 +353,7 @@ function deleteRecord(token, id) {
 // Yang dikirim balik hanya nama PIC, tanggal, layanan & status, bukan data klien.
 function checkWa(token, wa, id, grup) {
   const u = auth_(token);
+  if (!u.pro) return [];
   const key = waKey_(wa);
   if (!key) return [];
   return readAll_(ss_())
@@ -414,11 +416,11 @@ function cleanupSessions_(props) {
 }
 
 function payload_(ss, u) {
-  let items = readAll_(ss);
-  const all = u.role === 'admin' || u.role === 'atasan';
+  let items = u.pro ? readAll_(ss) : [];
+  const all = u.pro && (u.role === 'admin' || u.role === 'atasan');
   if (!all) items = items.filter(o => norm_(o.pic) === norm_(u.name));
   return {
-    user: { name: u.name, role: u.role, fin: u.fin || '', finPt: u.finPt || '', vo: u.vo || '', sheetUrl: u.role === 'admin' ? ss.getUrl() : '', salesUrl: all ? salesUrl_() : '' },
+    user: { name: u.name, role: u.role, fin: u.fin || '', finPt: u.finPt || '', vo: u.vo || '', pro: !!u.pro, sheetUrl: u.role === 'admin' ? ss.getUrl() : '', salesUrl: all ? salesUrl_() : '' },
     items: items,
     settings: readSettings_(ss),
     budget: all ? readBudget_(ss) : [],
@@ -501,7 +503,7 @@ function nextInvNo_(sh, o, brands, tz) {
 function readUsers_(ss) {
   const sh = ss.getSheetByName(SHEET_USER);
   if (!sh || sh.getLastRow() < 2) return [];
-  const nc = Math.max(3, Math.min(8, sh.getLastColumn()));
+  const nc = Math.max(3, Math.min(9, sh.getLastColumn()));
   return sh.getRange(2, 1, sh.getLastRow() - 1, nc).getValues()
     .map((r, i) => ({ r: r, row: i + 2 }))
     .filter(x => String(x.r[0]).trim())
@@ -516,6 +518,8 @@ function readUsers_(ss) {
       finPt: norm_(x.r[2]) === 'admin' ? '' : String(x.r[6] == null ? '' : x.r[6]).trim(),
       // akses modul Virtual Office: admin selalu kelola; lainnya dari kolom "Akses Virtual Office"
       vo: norm_(x.r[2]) === 'admin' ? 'kelola' : (['kelola', 'lihat'].indexOf(norm_(x.r[7])) >= 0 ? norm_(x.r[7]) : ''),
+      // akses aplikasi Prospek: kosong = ya; "tidak" = akun khusus Finance / Virtual Office
+      pro: norm_(x.r[2]) === 'admin' || norm_(x.r[8]) !== 'tidak',
       row: x.row
     }));
 }
@@ -939,7 +943,7 @@ function adsSync(token) {
 // admin: data chat & conversion per tanggal untuk kartu di Ringkasan
 function adsStats(token) {
   const u = auth_(token);
-  if (u.role !== 'admin' && u.role !== 'atasan') throw new Error('FORBIDDEN');
+  if ((u.role !== 'admin' && u.role !== 'atasan') || !u.pro) throw new Error('FORBIDDEN');
   const props = PropertiesService.getScriptProperties();
   const ctx = adsOpen_();
   const conv = ADS.cols.map(c => ctx.cols[c] + 1);
@@ -1459,7 +1463,7 @@ function setupAtasan() {
 }
 
 /* ---------------- Kelola pengguna (khusus admin, dari Pengaturan → Pengguna) ---------------- */
-const USER_HEAD = ['Nama', 'PIN', 'Peran (admin / atasan / pic)', 'Email', 'Status', 'Akses Finance (kelola / lihat)', 'PT Finance (kosong = semua)', 'Akses Virtual Office (kelola / lihat)'];
+const USER_HEAD = ['Nama', 'PIN', 'Peran (admin / atasan / pic)', 'Email', 'Status', 'Akses Finance (kelola / lihat)', 'PT Finance (kosong = semua)', 'Akses Virtual Office (kelola / lihat)', 'Akses Prospek (kosong = ya / tidak)'];
 
 function adminOnly_(token) {
   const u = auth_(token);
@@ -1514,7 +1518,7 @@ function usersList(token) {
   items.forEach(o => { const k = norm_(o.pic); if (k) cnt[k] = (cnt[k] || 0) + 1; });
   return readUsers_(ss).map(u => {
     const until = Number(cache.get('L_' + norm_(u.name)) || 0);
-    return { name: u.name, role: u.role, email: u.email, active: u.active, fin: u.fin, finPt: u.finPt, vo: u.vo, hasPin: !!u.pin, data: cnt[norm_(u.name)] || 0,
+    return { name: u.name, role: u.role, email: u.email, active: u.active, fin: u.fin, finPt: u.finPt, vo: u.vo, pro: u.pro, hasPin: !!u.pin, data: cnt[norm_(u.name)] || 0,
       locked: until > now ? Math.ceil((until - now) / 60000) : 0 };
   });
 }
@@ -1615,7 +1619,7 @@ function logoutAll_(name) {
 function finWho(token) {
   const u = auth_(token);
   if (!u.fin) throw new Error('NOFIN');
-  return { name: u.name, role: u.role, fin: u.fin, finPt: u.finPt || '' };
+  return { name: u.name, role: u.role, fin: u.fin, finPt: u.finPt || '', vo: u.vo || '', pro: !!u.pro };
 }
 
 // Pembayaran klien (DP & pelunasan) dari data Prospek, untuk dicocokkan dengan mutasi bank di Finance
@@ -1642,6 +1646,14 @@ function userSetFin(token, name, fin, finPt) {
   if (u.role === 'admin') throw new Error('Admin selalu punya akses Finance penuh');
   const v = ['kelola', 'lihat'].indexOf(fin) >= 0 ? fin : '';
   userSheet_(ss).getRange(u.row, 6, 1, 2).setNumberFormat('@').setValues([[v, v ? String(finPt || '').trim() : '']]);
+  return true;
+}
+
+function userSetPro(token, name, pro) {
+  adminOnly_(token);
+  const ss = ss_(), u = userFind_(ss, name);
+  if (u.role === 'admin') throw new Error('Admin selalu punya akses Prospek');
+  userSheet_(ss).getRange(u.row, 9).setNumberFormat('@').setValue(pro ? '' : 'tidak');
   return true;
 }
 
