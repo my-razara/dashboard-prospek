@@ -1621,6 +1621,7 @@ function userDelete(token, name, moveTo) {
 // pengguna mengganti PIN sendiri; perangkat lain yang login dengan akun ini otomatis keluar
 function changePin(token, oldPin, newPin) {
   const u = auth_(token), c = CacheService.getScriptCache(), k = 'CP_' + norm_(u.name);
+  if (u.role !== 'admin') throw new Error('Ganti PIN hanya lewat admin. Minta admin untuk reset PIN kamu.');
   const tries = Number(c.get(k) || 0);
   if (tries >= 5) throw new Error('Terlalu banyak percobaan. Coba lagi 15 menit lagi.');
   oldPin = String(oldPin || ''); newPin = String(newPin || '');

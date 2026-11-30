@@ -1289,7 +1289,7 @@ body.hubon{overflow:hidden}
 .hub-card .hg{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--ink-3);background:var(--panel-2);border-radius:8px;padding:3px 8px;white-space:nowrap}
 .hub-card .hg:empty{display:none}
 .hub-note{color:var(--ink-3);font-size:12.5px;margin:16px 4px 0;line-height:1.5}
-.hub-acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.hub-out{margin:18px 0 0;display:block;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);border-radius:10px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+.hub-out[hidden]{display:none!important}.hub-acts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.hub-out{margin:18px 0 0;display:block;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);border-radius:10px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
 .side-brand{cursor:pointer}
 .hub-card[hidden]{display:none}
 /* ===/V2=== */
@@ -1740,7 +1740,7 @@ body.hubon{overflow:hidden}
       <label>PIN baru (6 angka)<input id="pNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" pattern="[0-9]*"></label>
       <label>Ulangi PIN baru<input id="pNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" pattern="[0-9]*"></label>
       <label class="mchk"><input type="checkbox" id="pShow"> Tampilkan PIN</label>
-      <p class="hint">Hindari PIN mudah ditebak seperti 123456, 111111, atau tanggal lahir. Setelah PIN diganti, akun ini otomatis keluar dari perangkat lain.</p>
+      <p class="hint">Ini PIN akun kamu sendiri. PIN pengguna lain diganti lewat menu Pengguna → Reset PIN. Hindari PIN mudah ditebak seperti 123456 atau 111111. Setelah diganti, akun ini otomatis keluar dari perangkat lain.</p>
       <div class="err" id="pinErr"></div>
     </div></div>
     <div class="mf"><div style="display:flex;gap:8px;margin-left:auto"><button class="btn" type="button" data-close>Batal</button><button class="btn primary" type="submit" id="pinSave">Simpan PIN</button></div></div>
@@ -2151,7 +2151,7 @@ function hubShow(){
   $("#hubTtl").textContent="Halo, "+user.name;
   try{const n=tgLists?(tgLists.fu||[]).length+(tgLists.dp||[]).length+(tgLists.due||[]).length:0;$("#hubPro").textContent=!isAtasan()&&n?n+" tugas":""}catch(e){$("#hubPro").textContent=""}
   const pro=user.pro!==false;
-  $("[data-hub=prospek]").hidden=!pro;$("[data-hub=out]").hidden=pro;$("[data-hub=pin]").hidden=pro;
+  $("[data-hub=prospek]").hidden=!pro;$("[data-hub=out]").hidden=pro;$("[data-hub=pin]").hidden=true;
   $("[data-hub=finance]").href=FIN_URL;$("[data-hub=finance]").hidden=!user.fin;$("[data-hub=vo]").hidden=!user.vo;
   if(!pro&&!user.fin&&!user.vo){$(".hub-q").textContent="Akun ini belum punya akses aplikasi.";$(".hub-note").textContent="Hubungi admin untuk minta akses Prospek, Finance, atau Virtual Office.";$("#hub").hidden=false;document.body.classList.add("hubon");return}
   $(".hub-q").textContent="Mau buka apa?";
@@ -2185,7 +2185,7 @@ function applyRole(){
   $("#boss").hidden=!isAtasan();
   if(isAtasan()){if(user.salesUrl){$("#bossSales").href=user.salesUrl;$("#bossSales").style.display=""}else $("#bossSales").style.display="none";
     if(["tugas","fu"].includes(document.body.dataset.view))setView("home")}
-  $("#setBtn").style.display=o?"":"none";$("#usersBtn").style.display=o?"":"none";
+  $("#setBtn").style.display=o?"":"none";$("#usersBtn").style.display=o?"":"none";$("#pinBtn").style.display=a?"":"none";
   $("#sheetBtn").style.display=o&&user.sheetUrl?"":"none";if(o&&user.sheetUrl)$("#sheetBtn").href=user.sheetUrl;
   $("#salesBtn").style.display=a&&user.salesUrl?"":"none";if(a&&user.salesUrl)$("#salesBtn").href=user.salesUrl;
   $("#pbPic").style.display=a?"":"none";if(!a)$("#fPic").value="";
@@ -4194,7 +4194,7 @@ document.addEventListener("keydown",e=>{const c=e.target.closest&&e.target.close
 applySettings();updPaket();render();try{bulkPaint()}catch(e){}
 (function boot(){
   // ganti PIN dari aplikasi Finance (?gantipin=finance)
-  const gp=new URLSearchParams(location.search).get("gantipin");if(gp){pinFromUrl=true;history.replaceState(null,"",location.pathname);if(token)setTimeout(()=>openPin(gp==="finance"?"finance":""),400)}
+  const gp=new URLSearchParams(location.search).get("gantipin");if(gp){pinFromUrl=true;history.replaceState(null,"",location.pathname);if(token)setTimeout(()=>{if(user&&user.role==="admin")openPin(gp==="finance"?"finance":"");else if(gp==="finance")location.href=FIN_URL},400)}
   // keluar dari aplikasi Finance (?keluar=1)
   if(new URLSearchParams(location.search).get("keluar")){history.replaceState(null,"",location.pathname);if(token&&navigator.onLine)call("logout").catch(()=>{});showLogin("");return}
   const cached=ls.get(K.data,null);
