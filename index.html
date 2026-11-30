@@ -1213,8 +1213,8 @@ dialog.usrdlg{width:min(720px,96vw)}
 .usrdlg .mb{padding:16px 22px 22px}
 .usr-add{background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
 .usr-add>b{display:block;font-size:14.5px;margin-bottom:10px}
-.usr-f{display:grid;grid-template-columns:1.1fr 1.4fr 110px auto;gap:8px}
-.usr-f input,.usr-f select{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:10px 12px;font-size:14.5px;color:var(--ink);min-width:0}
+.usr-f{display:grid;grid-template-columns:1.1fr 1.4fr 150px auto;gap:8px}.usr-f2{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.usr-f2 select{flex:1 1 180px}
+.usr-f input,.usr-f select,.usr-f2 select{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:10px 12px;font-size:14.5px;color:var(--ink);min-width:0}
 .usr-add .hint{margin:8px 0 0}
 .usr-res{display:flex;align-items:center;gap:12px;background:var(--deal-soft);border:1px solid color-mix(in srgb,var(--deal) 30%,transparent);border-radius:14px;padding:12px 14px;margin-bottom:12px}
 .usr-res[hidden]{display:none}
@@ -1451,7 +1451,8 @@ body.hubon{overflow:hidden}
   <div class="mb">
     <form id="usrAdd" class="usr-add" novalidate>
       <b>Tambah pengguna</b>
-      <div class="usr-f"><input id="uName" placeholder="Nama" autocomplete="off" maxlength="40" aria-label="Nama"><input id="uEmail" type="email" placeholder="Email (Gmail)" autocomplete="off" aria-label="Email"><select id="uRole" aria-label="Peran"><option value="pic">PIC</option><option value="atasan">Atasan</option><option value="admin">Admin</option></select><button class="btn primary" type="submit" id="uAddBtn">Tambah</button></div>
+      <div class="usr-f"><input id="uName" placeholder="Nama" autocomplete="off" maxlength="40" aria-label="Nama"><input id="uEmail" type="email" placeholder="Email (Gmail)" autocomplete="off" aria-label="Email"><select id="uRole" aria-label="Peran"><optgroup label="Prospek"><option value="pic">PIC</option><option value="atasan">Atasan</option><option value="admin">Admin (semua aplikasi)</option></optgroup><optgroup label="Tanpa Prospek"><option value="fin">Finance saja</option><option value="vo">Virtual Office saja</option></optgroup></select><button class="btn primary" type="submit" id="uAddBtn">Tambah</button></div>
+      <div class="usr-f2" id="uExtra" hidden><select id="uAkses" aria-label="Hak akses"><option value="kelola">Bisa input &amp; ubah (kelola)</option><option value="lihat">Lihat saja</option></select><select id="uPt" aria-label="PT Finance"></select></div>
       <p class="hint">PIN 6 angka dibuat otomatis dan dikirim ke email pengguna bersama link aplikasi.</p>
     </form>
     <div class="usr-res" id="usrRes" hidden></div>
@@ -3899,7 +3900,7 @@ function usrPaint(){
     const p={id:u.name,nama:u.name};
     return `<div class="usr-row${u.active?"":" off"}"><span class="ini ${iniCls(p)}">${esc(initials(p))}</span>
       <div class="usr-m"><b>${esc(u.name)}${self?` <small>(kamu)</small>`:""}</b><small>${esc(u.email||"email belum diisi")}</small>
-        <span class="usr-tags"><span class="tg ${u.role==="admin"?"fu":u.role==="atasan"?"dp":"mut"}">${ROLE_L[u.role]||u.role}</span>${u.active?"":`<span class="tg late">Nonaktif</span>`}${u.locked?`<span class="tg dp">Terkunci ${u.locked} mnt</span>`:""}${u.data?`<span class="tg mut">${u.data} data</span>`:""}${u.fin?`<span class="tg ok">Finance: ${u.fin==="kelola"?"Kelola":"Lihat"}${u.finPt?" · "+esc(u.finPt):""}</span>`:""}${u.vo?`<span class="tg dp">VO: ${u.vo==="kelola"?"Kelola":"Lihat"}</span>`:""}${u.pro===false?`<span class="tg mut">Tanpa Prospek</span>`:""}</span>
+        <span class="usr-tags"><span class="tg ${u.role==="admin"?"fu":u.role==="atasan"?"dp":"mut"}">${u.pro===false?(u.fin&&!u.vo?"Finance saja":u.vo&&!u.fin?"Virtual Office saja":"Tanpa Prospek"):(ROLE_L[u.role]||u.role)}</span>${u.active?"":`<span class="tg late">Nonaktif</span>`}${u.locked?`<span class="tg dp">Terkunci ${u.locked} mnt</span>`:""}${u.data?`<span class="tg mut">${u.data} data</span>`:""}${u.fin?`<span class="tg ok">Finance: ${u.fin==="kelola"?"Kelola":"Lihat"}${u.finPt?" · "+esc(u.finPt):""}</span>`:""}${u.vo?`<span class="tg dp">VO: ${u.vo==="kelola"?"Kelola":"Lihat"}</span>`:""}</span>
         ${u.role==="admin"||!u.active?"":`<span class="usr-fin"><select data-pro="${esc(u.name)}" aria-label="Akses Prospek ${esc(u.name)}"><option value="1"${u.pro!==false?" selected":""}>Prospek: ya</option><option value="0"${u.pro===false?" selected":""}>Tanpa Prospek</option></select><select data-fin="${esc(u.name)}" aria-label="Akses Finance ${esc(u.name)}"><option value=""${u.fin?"":" selected"}>Tanpa Finance</option><option value="lihat"${u.fin==="lihat"?" selected":""}>Finance: lihat saja</option><option value="kelola"${u.fin==="kelola"?" selected":""}>Finance: kelola</option></select><select data-vo="${esc(u.name)}" aria-label="Akses Virtual Office ${esc(u.name)}"><option value=""${u.vo?"":" selected"}>Tanpa Virtual Office</option><option value="lihat"${u.vo==="lihat"?" selected":""}>VO: lihat saja</option><option value="kelola"${u.vo==="kelola"?" selected":""}>VO: kelola</option></select><select data-finpt="${esc(u.name)}" aria-label="PT Finance ${esc(u.name)}"${u.fin?"":" hidden"}><option value="">Semua PT</option>${(settings.brands||[]).map(b=>`<option${norm(b)===norm(u.finPt)?" selected":""}>${esc(b)}</option>`).join("")}</select></span>`}</div>
       <div class="usr-a">${u.locked?`<button type="button" class="btn sm" data-ua="unlock" data-n="${esc(u.name)}">Buka kunci</button>`:""}<button type="button" class="btn sm" data-ua="reset" data-n="${esc(u.name)}">Reset PIN</button>${self?"":`<button type="button" class="btn sm" data-ua="${u.active?"off":"on"}" data-n="${esc(u.name)}">${u.active?"Nonaktifkan":"Aktifkan"}</button><button type="button" class="btn sm danger" data-ua="del" data-n="${esc(u.name)}">Hapus</button>`}</div></div>`}).join("");
 }
@@ -3908,7 +3909,10 @@ function usrShowPin(r,kind){
   el.innerHTML=`<div><b>${kind==="new"?"Akun "+esc(r.name)+" dibuat":"PIN "+esc(r.name)+" sudah direset"}</b><span>PIN: <code>${esc(r.pin)}</code></span><small>${r.mailed?"Sudah dikirim ke email pengguna.":"Email tidak terkirim (email kosong atau gagal). Berikan PIN ini langsung ke pengguna."}</small></div><button type="button" class="btn sm" id="usrCopy">Salin</button>`;
   $("#usrCopy").onclick=async()=>{try{await navigator.clipboard.writeText(`Login Monitoring Prospek\nNama: ${r.name}\nPIN: ${r.pin}\n${location.href.split("#")[0]}`);toast("Disalin")}catch(e){toast("Gagal menyalin")}};
 }
-$("#usersBtn").onclick=()=>{$("#usrRes").hidden=true;$("#usrErr").textContent="";$("#uName").value="";$("#uEmail").value="";$("#uRole").value="pic";$("#usrList").innerHTML=`<p class="hint">Memuat…</p>`;$("#usrDlg").showModal();usrLoad()};
+$("#usersBtn").onclick=()=>{$("#usrRes").hidden=true;$("#usrErr").textContent="";$("#uName").value="";$("#uEmail").value="";$("#uRole").value="pic";uExtraPaint();$("#usrList").innerHTML=`<p class="hint">Memuat…</p>`;$("#usrDlg").showModal();usrLoad()};
+function uExtraPaint(){const r=$("#uRole").value,x=r==="fin"||r==="vo";$("#uExtra").hidden=!x;
+  $("#uPt").hidden=r!=="fin";$("#uPt").innerHTML=`<option value="">Semua PT</option>`+(settings.brands||[]).map(b=>`<option>${esc(b)}</option>`).join("")}
+$("#uRole").addEventListener("change",uExtraPaint);
 $("#usrAdd").addEventListener("submit",async e=>{
   e.preventDefault();const name=$("#uName").value.trim().replace(/\s+/g," "),email=$("#uEmail").value.trim(),role=$("#uRole").value;
   $("#usrErr").textContent="";
@@ -3916,7 +3920,8 @@ $("#usrAdd").addEventListener("submit",async e=>{
   if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){$("#usrErr").textContent="Format email belum benar.";$("#uEmail").focus();return}
   if(usrData.some(u=>norm(u.name)===norm(name))){$("#usrErr").textContent=`Nama ${name} sudah dipakai.`;return}
   const b=$("#uAddBtn");b.disabled=true;b.textContent="Menyimpan…";
-  try{const r=await call("userAdd",{user:{name,email,role}});usrShowPin(r,"new");$("#uName").value="";$("#uEmail").value="";
+  const ex=role==="fin"?{pro:false,fin:$("#uAkses").value,finPt:$("#uPt").value}:role==="vo"?{pro:false,vo:$("#uAkses").value}:{};
+  try{const r=await call("userAdd",{user:Object.assign({name,email,role},ex)});usrShowPin(r,"new");$("#uName").value="";$("#uEmail").value="";
     if(role==="pic"&&!settings.pics.some(x=>norm(x)===norm(r.name))){settings.pics.push(r.name);applySettings();saveLocal()}
     await usrLoad()}
   catch(err){$("#usrErr").textContent=err.message||"Gagal menambah pengguna."}

@@ -1527,7 +1527,10 @@ function userAdd(token, d) {
   adminOnly_(token);
   d = d || {};
   const name = String(d.name || '').trim().replace(/\s+/g, ' '), email = String(d.email || '').trim();
+  // "fin" / "vo" = akun khusus Finance / Virtual Office (tanpa Prospek), disimpan sebagai peran pic
+  const only = d.role === 'fin' || d.role === 'vo' ? d.role : '';
   const role = ['admin', 'atasan', 'pic'].indexOf(d.role) >= 0 ? d.role : 'pic';
+  const akses = ['kelola', 'lihat'].indexOf(d[only]) >= 0 ? d[only] : 'kelola';
   if (!name) throw new Error('Nama wajib diisi');
   if (name.length > 40 || /[<>=]/.test(name)) throw new Error('Nama tidak valid');
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('Format email tidak valid');
@@ -1537,7 +1540,8 @@ function userAdd(token, d) {
     if (users.some(u => norm_(u.name) === norm_(name))) throw new Error('Nama ' + name + ' sudah dipakai');
     const sh = userSheet_(ss), pin = newPin_(users), r = Math.max(sh.getLastRow() + 1, 2);
     sh.getRange(r, 1, 1, 5).setNumberFormat('@').setValues([[name, pin, role, email, 'aktif']]);
-    if (role === 'pic') {
+    if (only) sh.getRange(r, 6, 1, 4).setNumberFormat('@').setValues([[only === 'fin' ? akses : '', only === 'fin' ? String(d.finPt || '').trim() : '', only === 'vo' ? akses : '', 'tidak']]);
+    if (role === 'pic' && !only) {
       const st = readSettings_(ss);
       if (!st.pics.some(x => norm_(x) === norm_(name))) { st.pics.push(name); writeSettings_(ss.getSheetByName(SHEET_SET), st); }
     }
