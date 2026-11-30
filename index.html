@@ -16,7 +16,8 @@
 <script src="config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --bg:#F4F5F8; --panel:#FFFFFF; --panel-2:#F7F8FA; --ink:#0E1525; --ink-2:#4A5468; --ink-3:#8A93A6; --line:#E7EAF0;
@@ -2229,11 +2230,16 @@ $("#loginFrm").addEventListener("submit",async e=>{
   if(!navigator.onLine){loginMsg("e","Masuk pertama kali butuh koneksi internet.");return}
   const b=$("#lBtn");b.disabled=true;b.textContent="Memeriksa…";loginMsg("","");
   try{
-    const d=await call("login",{name:n,pin});
+    // data di perangkat masih ada (mis. sesi habis) -> server tidak perlu kirim ulang kalau belum berubah
+    const cached=ls.get(K.data,null),mine=!!(cached&&cached.user&&norm(cached.user.name)===norm(n)&&cached.ver);
+    const d=await call("login",{name:n,pin,have:mine?cached.ver:"",role:mine?cached.user.role:""});
     const owner=(ls.get(K.data,{})||{}).user;
     if(!owner||norm(owner.name)!==norm(d.user.name)){queue=[];ls.del(K.q)}
     ls.set(LAST_NAME,d.user.name);
-    token=d.token;ls.set(K.tok,token);loadData(d);$("#login").hidden=true;toast("Halo, "+d.user.name);sync();
+    token=d.token;ls.set(K.tok,token);
+    if(d.same&&mine){user=d.user;serverItems=cached.serverItems||[];localVer=d.ver;settings=Object.assign({sumber:[],brands:[],pics:[],vo:[],kota:[],invBrands:[],waTpl:{}},cached.settings||{});
+      items=applyQueue(serverItems);saveLocal();applyRole();applySettings();render()}
+    else loadData(d);$("#login").hidden=true;toast("Halo, "+d.user.name);sync();
     if(d.user.fin&&(new URLSearchParams(location.search).get("ke")==="finance"||(d.user.pro===false&&!d.user.vo))){location.replace(FIN_URL);return}
   }catch(err){const c=String(err.code||""),k=c.split(":")[0],x=+c.split(":")[1]||0;
     $("#lPin").value="";

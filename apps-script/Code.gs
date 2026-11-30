@@ -162,7 +162,7 @@ function route_(q) {
   if (q.action !== 'version' && q.action !== 'logout') ensureLayout_();
   switch (q.action) {
     case 'names': return [];   // daftar nama tidak lagi dibuka ke publik (login ketik nama manual)
-    case 'login': ensure_(ss_()); return login(q.name, q.pin);
+    case 'login': return login(q.name, q.pin, q.have, q.role);
     case 'logout': return logout(q.token);
     case 'version': return getVersion();
     case 'getAll': return getAll(q.token);
@@ -195,7 +195,8 @@ function getVersion() {
 
 const LOGIN_MAX = 3, LOGIN_LOCK_MIN = 15;
 // salah PIN 3x -> nama itu dikunci 15 menit (di semua perangkat). Pesan error: BAD:<sisa> / LOCK:<menit>
-function login(name, pin) {
+// have = versi data yang sudah tersimpan di perangkat; kalau masih sama, data tidak dikirim ulang (login jauh lebih cepat)
+function login(name, pin, have, role) {
   const cache = CacheService.getScriptCache();
   const key = norm_(name), fk = 'F_' + key, lk = 'L_' + key;
   const until = Number(cache.get(lk) || 0);
@@ -218,6 +219,8 @@ function login(name, pin) {
   const props = PropertiesService.getScriptProperties();
   cleanupSessions_(props);
   props.setProperty('T_' + token, JSON.stringify({ n: u.name, r: u.role, e: Date.now() + SESSION_DAYS * 864e5 }));
+  const ver = getVersion();
+  if (have && String(have) === ver && role === u.role) return { token: token, user: userOut_(ss, u), ver: ver, same: true };
   return Object.assign({ token: token }, payload_(ss, u));
 }
 
@@ -416,12 +419,17 @@ function cleanupSessions_(props) {
   });
 }
 
+function userOut_(ss, u) {
+  const all = u.pro && (u.role === 'admin' || u.role === 'atasan');
+  return { name: u.name, role: u.role, fin: u.fin || '', finPt: u.finPt || '', vo: u.vo || '', pro: !!u.pro, sheetUrl: u.role === 'admin' ? ss.getUrl() : '', salesUrl: all ? salesUrl_() : '' };
+}
+
 function payload_(ss, u) {
   let items = u.pro ? readAll_(ss) : [];
   const all = u.pro && (u.role === 'admin' || u.role === 'atasan');
   if (!all) items = items.filter(o => norm_(o.pic) === norm_(u.name));
   return {
-    user: { name: u.name, role: u.role, fin: u.fin || '', finPt: u.finPt || '', vo: u.vo || '', pro: !!u.pro, sheetUrl: u.role === 'admin' ? ss.getUrl() : '', salesUrl: all ? salesUrl_() : '' },
+    user: userOut_(ss, u),
     items: items,
     settings: readSettings_(ss),
     budget: all ? readBudget_(ss) : [],
