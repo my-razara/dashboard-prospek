@@ -1858,7 +1858,7 @@ function waMsg(p,k){
     // angka tagihan: untuk grup ikut invoice gabungan
     const q=["INV","TAGIH"].includes(k)&&groupOf(p).length>1?groupInvoice(p):p,c=invCalc(q),R=n=>rp(n);
     const due=q.invDue?new Date(q.invDue+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"-";
-    t=t.replace(/\{dokumen\}/g,isFinalInv(q)?"invoice":"proforma invoice").replace(/\{invoice\}/g,q.invNo||"(nomor menyusul)").replace(/\{total\}/g,R(c.total)).replace(/\{dp\}/g,R(c.dp)).replace(/\{pelunasan\}/g,R(c.lun)).replace(/\{sisa\}/g,c.sisa>0?R(c.sisa):"Rp0 (lunas)").replace(/\{jatuhtempo\}/g,due)
+    t=t.replace(/\{dokumen\}/g,isFinalInv(q)?"invoice":"proforma invoice").replace(/\{invoice\}/g,q.invNo||"(nomor menyusul)").replace(/\{total\}/g,R(c.total-c.pph)).replace(/\{dp\}/g,R(c.dp)).replace(/\{pelunasan\}/g,R(c.lun)).replace(/\{sisa\}/g,c.sisa>0?R(c.sisa):"Rp0 (lunas)").replace(/\{jatuhtempo\}/g,due)
       .replace(/\{rekening\}/g,c.bk.length?c.bk.map(x=>`${x.bank} ${x.norek} a.n. ${x.an||c.issuer}`).join("\n"):"(rekening menyusul)");
   }
   return t;
@@ -2920,8 +2920,8 @@ function invHTML(p){
     <tbody>${its.map(x=>`<tr><td><b>${esc(x.d)}</b></td><td>${N(x.q)||1}</td><td>${R(x.h)}</td><td>${R((N(x.q)||1)*N(x.h))}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">Belum ada item</td></tr>`}</tbody></table>
   <div class="iv-sum">
     ${isPaid?`<div class="iv-stamp">PAID</div>`:draft?`<div class="iv-stamp draft">DRAFT</div>`:""}
-    ${tr("Subtotal:",R(sub))}${disk?tr("Discount:","− "+R(disk)):""}${ppn?tr("Tax (PPN 11%):",R(ppn)):""}
-    ${tr("Total:",R(total),"tot")}${dp?tr("DP"+(p.tglDp?` · ${fds(p.tglDp)}`:"")+":","− "+R(dp)):""}${lun?tr("Payment"+(p.tglLunas?` · ${fds(p.tglLunas)}`:"")+":","− "+R(lun)):""}${pph?tr("PPh Withholding:","− "+R(pph)):""}
+    ${tr("Subtotal:",R(sub))}${disk?tr("Discount:","− "+R(disk)):""}${pph?tr("PPh Withholding:","− "+R(pph)):""}${ppn?tr("Tax (PPN 11%):",R(ppn)):""}
+    ${tr("Total:",R(total-pph),"tot")}${dp?tr("DP"+(p.tglDp?` · ${fds(p.tglDp)}`:"")+":","− "+R(dp)):""}${lun?tr("Payment"+(p.tglLunas?` · ${fds(p.tglLunas)}`:"")+":","− "+R(lun)):""}
     ${tr("Balance Due:",R(sisa),"bal")}
   </div>
   <div class="iv-say"><span>Terbilang</span>${terbilang(sisa>0?sisa:total-pph)}</div>
@@ -2939,7 +2939,7 @@ function kwHTML(p,mode){
   const {b,its,total,dp,lun,pph,sisa,bk,issuer,logo,warna}=invCalc(p);
   const useLogo=!!logo;
   const isDp=mode==="dp",amt=isDp?dp:lun,tgl=(isDp?p.tglDp:p.tglLunas)||TODAY;
-  const before=isDp?0:dp,after=isDp?Math.max(0,total-dp):sisa;
+  const before=isDp?0:dp,after=isDp?Math.max(0,total-pph-dp):sisa;
   const R=n=>"Rp "+Math.round(N(n)).toLocaleString("id-ID");
   const fdi=s=>new Date(String(s).slice(0,10)+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
   const desc=its.map(x=>x.d).filter(Boolean);
@@ -2962,10 +2962,9 @@ function kwHTML(p,mode){
   </div>
   <div class="kw-foot">
     <div class="kw-sum">
-      <div class="iv-r"><span>Total tagihan</span><b>${R(total)}</b></div>
+      <div class="iv-r"><span>Total tagihan</span><b>${R(total-pph)}</b></div>
       ${before?`<div class="iv-r"><span>Sudah dibayar sebelumnya (DP)</span><b>${R(before)}</b></div>`:""}
       <div class="iv-r"><span>Pembayaran ini</span><b>${R(amt)}</b></div>
-      ${!isDp&&pph?`<div class="iv-r"><span>PPh dipotong</span><b>${R(pph)}</b></div>`:""}
       <div class="iv-r bal"><span>Sisa tagihan</span><b>${after>0?R(after):"LUNAS"}</b></div>
     </div>
     <div class="iv-sign kw-sign"><div>${esc(fdi(tgl))}</div><div class="kw-stamp">${!isDp&&after<=0?"LUNAS":"DITERIMA"}</div><div class="sp"></div><b>${esc(b.sign||issuer)}</b><div>${esc(b.signTitle||issuer)}</div></div>
