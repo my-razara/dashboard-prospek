@@ -947,7 +947,7 @@ html.is-dark .hero{background:linear-gradient(135deg,#2A3297,#3E49C9)!important}
   body[data-view="list"] .wrap{max-width:1500px}
   .lv.has-det{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
   .lv-det{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding:20px!important}
-  .lv-det .dx{display:none}
+  .lv-det .dx{display:block}
 }
 .det-empty{padding:40px 10px;text-align:center;color:var(--ink-3)}
 .det-empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
@@ -3836,13 +3836,15 @@ function fuTag(p){const s=fuState(p);if(!s.active)return `<span class="mu">–</
   if(s.done)return `<span class="tg ok">${esc(s.label)} ✓</span>`;
   const d=dd(s.date);return d<0?`<span class="tg late">${esc(s.label)} · telat ${-d} hari</span>`:`<span class="tg fu">${esc(s.label)} hari ini</span>`}
 const detWide=()=>!!(window.matchMedia&&window.matchMedia("(min-width:1200px)").matches)&&document.body.dataset.view==="list";
-function openDet(id){detId=id;
+function closeDet(){detId=null;document.querySelectorAll("#lvList .cr.sel").forEach(r=>r.classList.remove("sel"));if($("#detDlg").open)$("#detDlg").close();paintDet()}
+function openDet(id){if(detWide()&&detId===id){closeDet();return}detId=id;
   document.querySelectorAll("#lvList .cr").forEach(r=>r.classList.toggle("sel",r.dataset.det===id));
   if(detWide()){paintDet();const pn=$("#detPanel");if(pn)pn.scrollTop=0}else{paintDet(true);if(!$("#detDlg").open)$("#detDlg").showModal();$("#detBody").scrollTop=0}}
 function paintDet(force){
-  const wide=detWide(),pn=$("#detPanel");pn.hidden=!wide;document.querySelector(".lv").classList.toggle("has-det",wide);
-  const p=detId?items.find(x=>x.id===detId):null;
-  if(wide)pn.innerHTML=p?detHTML(p):`<div class="det-empty"><b>Pilih klien</b><small>Klik salah satu baris untuk melihat tahap, pembayaran, follow-up, dan catatannya di sini.</small></div>`;
+  const wide=detWide(),pn=$("#detPanel"),p=detId?items.find(x=>x.id===detId):null;
+  // panel kanan hanya muncul kalau ada klien yang dipilih; ditutup = daftar klien kembali lebar penuh
+  pn.hidden=!(wide&&p);document.querySelector(".lv").classList.toggle("has-det",!!(wide&&p));
+  if(wide&&p)pn.innerHTML=detHTML(p);
   if($("#detDlg").open||force){if(p)$("#detBody").innerHTML=detHTML(p);else if($("#detDlg").open)$("#detDlg").close()}
 }
 const IC={wa:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.6-.2 1.2z"/></svg>',
@@ -3899,6 +3901,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-clr]");if(
   else if(k==="label")labelFilter="";else if(k==="step")stepFilter=null;else $(k).value="";
   render()});
 $("#detDlg").addEventListener("click",e=>{if(e.target===$("#detDlg"))$("#detDlg").close()});
+$("#detPanel").addEventListener("click",e=>{if(e.target.closest(".dx")){e.preventDefault();e.stopPropagation();closeDet()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&detId&&detWide()&&!document.querySelector("dialog[open]")){closeDet()}});
 $("#detDlg").addEventListener("close",()=>{if(!detWide()){detId=null;document.querySelectorAll("#lvList .cr.sel").forEach(r=>r.classList.remove("sel"))}});
 window.addEventListener("resize",()=>{clearTimeout(window._dtT);window._dtT=setTimeout(()=>{try{if(detWide()&&$("#detDlg").open)$("#detDlg").close();paintDet()}catch(e){}},150)});
 
