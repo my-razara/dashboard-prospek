@@ -1706,7 +1706,10 @@ function voClients(token) {
     const paid = (Number(p.dp) || 0) > 0 || !!p.tglDp || (Number(p.lunas) || 0) > 0 || !!p.tglLunas;
     if (!isVo || !paid) return;
     out.push({ id: p.id, perusahaan: p.perusahaan || '', nama: p.nama || '', wa: p.wa || '', email: p.email || '', layanan: p.layanan || '',
-      paket: p.paket || '', paketVo: p.paketVo || '', vo: p.vo || '', brand: p.brand || '', pic: p.pic || '',
+      paket: p.paket || '', paketVo: p.paketVo || '', vo: p.vo || '', brand: p.brand || '', pic: p.pic || '', alamat: p.alamat || '',
+      // harga sewa (sebelum PPN) hanya untuk layanan Sewa VO; paket gabungan (mis. pendirian + VO) harganya tidak dipakai
+      harga: p.layanan === 'Sewa Virtual Office' ? Math.max(0, money_(p).gross - (Number(p.diskon) || 0)) : 0,
+      ppn: p.layanan === 'Sewa Virtual Office' ? (p.ppn === 'Ya' ? 'ya' : 'tidak') : '',
       tglDp: String(p.tglDp || '').slice(0, 10), tglLunas: String(p.tglLunas || '').slice(0, 10) });
   });
   return out;
