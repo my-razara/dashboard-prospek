@@ -3750,7 +3750,8 @@ function payBankFill(p,mode){
 function fillBankSel(sel,v){const o=bankOpts();if(v&&!o.includes(v))o.unshift(v);sel.innerHTML=`<option value="">–</option>`+o.map(x=>`<option${x===v?" selected":""}>${esc(x)}</option>`).join("");sel.value=v||""}
 // DP = PROFORMA INVOICE bertanggal pembayaran DP; pelunasan = INVOICE bertanggal pelunasan
 // INVOICE hanya kalau sudah lunas penuh; sebelum itu (belum bayar / baru DP / bayar sebagian) = PROFORMA INVOICE
-const isFinalInv=p=>{const m=money(p);return m.gross>0&&m.bayar>0&&m.sisa<=0};
+// Sewa Virtual Office: sekali bayar → selalu INVOICE (tanpa proforma)
+const isFinalInv=p=>{if(p&&p.layanan==="Sewa Virtual Office")return true;const m=money(p);return m.gross>0&&m.bayar>0&&m.sisa<=0};
 const docName=p=>isFinalInv(p)?"Invoice":"Proforma";
 function payDateInv(p){if(isFinalInv(p)&&p.tglLunas)p.invDate=p.tglLunas;else if(N(p.dp)>0&&p.tglDp)p.invDate=p.tglDp}
 function payKind(p){const ph=phase(p);if(!["prospek","proses"].includes(ph))return "";if(!hasDp(p))return curStep(p)<=0?"dp":"";return pdOf(p)&&money(p).sisa>0?"lunas":""}
