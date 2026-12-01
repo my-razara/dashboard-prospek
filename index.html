@@ -1259,12 +1259,13 @@ dialog.usrdlg{width:min(720px,96vw)}
 .mode-sw>*{flex:1;text-align:center;padding:8px 6px;border-radius:9px;font-size:13.5px;font-weight:650;color:var(--ink-2);text-decoration:none}
 .mode-sw .on{background:var(--panel);color:#3B47D9;box-shadow:0 1px 3px rgba(15,23,42,.1)}
 .mode-sw a:hover{color:var(--ink)}
-.mode-card{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.mode-card{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:0 0 12px}
+.mode-card .mc[hidden]{display:none}
 .mode-card[hidden]{display:none}
 .mode-card .mc{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;position:relative}
 .mode-card .mc.on{border-color:#3B47D9;background:color-mix(in srgb,#3B47D9 7%,var(--panel))}
 .mode-card .mc i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#3B47D9;color:#fff;font-weight:800;flex:none}
-.mode-card .mc i.f{background:#0E9F6E}
+.mode-card .mc i.f{background:#0E9F6E}.mode-card .mc i.v{background:#0F8B8D;font-size:11px}
 .mode-card .mc b{display:block;font-size:14px}.mode-card .mc small{display:block;font-size:11.5px;color:var(--ink-3);line-height:1.3}
 .mode-card .mc em{position:absolute;top:6px;right:9px;font-style:normal;color:#3B47D9;font-weight:800;font-size:12px}
 /* ================= UI v2: pilih aplikasi ================= */
@@ -1286,7 +1287,7 @@ body.hubon{overflow:hidden}
 .hub-card .hi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px;flex:none}
 .hub-card .hi.p{background:linear-gradient(145deg,#4653E6,#2F3AC4)}
 .hub-card .hi.f{background:linear-gradient(145deg,#12B886,#08795A)}
-.hub-card .hi.v{background:linear-gradient(145deg,#A0A8BA,#6E7890);font-size:15px}
+.hub-card .hi.v{background:linear-gradient(145deg,#14A6A8,#0B6F71);font-size:15px}
 .hub-card .ht{flex:1;min-width:0}
 .hub-card .ht b{display:block;font-size:16.5px}
 .hub-card .ht small{display:block;color:var(--ink-3);font-size:13px}
@@ -1348,7 +1349,7 @@ select.bx-pill{padding-right:26px}
 <div class="shell">
 <aside class="side" aria-label="Menu utama">
   <div class="side-brand"><span class="side-logo app-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><rect x="14" y="34" width="9" height="16" rx="4.5" fill="#fff"/><rect x="27.5" y="25" width="9" height="25" rx="4.5" fill="#fff"/><rect x="41" y="14" width="9" height="36" rx="4.5" fill="#FFC53D"/></svg></span><div><b>Prospek</b><small>Monitoring &amp; pengerjaan</small></div></div>
-  <div class="mode-sw" data-finonly hidden><span class="on">Prospek</span><a href="#" data-fin-go>Finance</a></div>
+  <div class="mode-sw" data-finonly hidden><span class="on">Prospek</span><a href="#" data-fin-go>Finance</a><a href="#" data-vo-go hidden>VO</a></div>
   <button class="btn primary side-add" type="button" data-proxy="#addBtn">+ Tambah prospek</button>
   <nav class="side-nav">
     <div class="side-h">Menu</div>
@@ -1559,7 +1560,7 @@ select.bx-pill{padding-right:26px}
     <div class="hub-list">
       <button type="button" class="hub-card" data-hub="prospek"><span class="hi p">P</span><span class="ht"><b>Prospek</b><small>Klien, follow-up, pengerjaan, invoice</small></span><span class="hg" id="hubPro"></span></button>
       <a class="hub-card" data-hub="finance" href="#" hidden><span class="hi f">F</span><span class="ht"><b>Finance</b><small>Kas, transaksi, laba rugi, pajak</small></span></a>
-      <div class="hub-card off" data-hub="vo" aria-disabled="true" hidden><span class="hi v">VO</span><span class="ht"><b>Virtual Office</b><small>Kontrak &amp; tagihan sewa</small></span><span class="hg">Segera</span></div>
+      <a class="hub-card" data-hub="vo" href="#" hidden><span class="hi v">VO</span><span class="ht"><b>Virtual Office</b><small>Sewa, surat &amp; paket, ruang meeting</small></span></a>
     </div>
     <p class="hub-note">Bisa pindah kapan saja lewat tombol Prospek / Finance di menu, atau klik logo di kiri atas.</p>
     <div class="hub-acts"><button type="button" class="hub-out" data-hub="pin" hidden>Ganti PIN</button><button type="button" class="hub-out" data-hub="out" hidden>Keluar</button></div>
@@ -1567,7 +1568,7 @@ select.bx-pill{padding-right:26px}
 </div>
 <dialog id="moreDlg" class="sheet" aria-label="Menu">
   <div class="sheet-in">
-    <div class="mode-card" data-finonly hidden><span class="mc on"><i>P</i><span><b>Prospek</b><small>Klien, follow-up, invoice</small></span><em>✓</em></span><a class="mc" href="#" data-fin-go><i class="f">F</i><span><b>Finance</b><small>Kas, transaksi, pajak</small></span></a></div>
+    <div class="mode-card" data-finonly hidden><span class="mc on"><i>P</i><span><b>Prospek</b><small>Klien, follow-up, invoice</small></span><em>✓</em></span><a class="mc" href="#" data-fin-go><i class="f">F</i><span><b>Finance</b><small>Kas, transaksi, pajak</small></span></a><a class="mc" href="#" data-vo-go hidden><i class="v">VO</i><span><b>Virtual Office</b><small>Sewa, surat, ruang meeting</small></span></a></div>
     <div class="sheet-who">Masuk sebagai <b id="whoName2"></b></div>
     <div id="syncTxt2" class="sheet-sync"></div>
     <button type="button" class="sheet-item" data-go="alur">Alur pengerjaan</button>
@@ -2193,6 +2194,7 @@ function loadData(d){
   try{bulkPaint()}catch(e){}
 }
 const FIN_URL=(window.APP_CONFIG&&APP_CONFIG.FIN_URL)||location.origin+"/dashboard-finance/";
+const VO_URL=(window.APP_CONFIG&&APP_CONFIG.VO_URL)||location.origin+"/dashboard-virtual-office/";
 // halaman pilih aplikasi: muncul sekali tiap aplikasi dibuka (untuk yang punya lebih dari 1 modul)
 let hubDone=false;
 const ss_={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -2203,10 +2205,10 @@ function hubShow(){
   try{const n=tgLists?(tgLists.fu||[]).length+(tgLists.dp||[]).length+(tgLists.due||[]).length:0;$("#hubPro").textContent=!isAtasan()&&n?n+" tugas":""}catch(e){$("#hubPro").textContent=""}
   const pro=user.pro!==false;
   $("[data-hub=prospek]").hidden=!pro;$("[data-hub=out]").hidden=pro;$("[data-hub=pin]").hidden=true;
-  $("[data-hub=finance]").href=FIN_URL;$("[data-hub=finance]").hidden=!user.fin;$("[data-hub=vo]").hidden=!user.vo;
+  $("[data-hub=finance]").href=FIN_URL;$("[data-hub=finance]").hidden=!user.fin;$("[data-hub=vo]").hidden=!user.vo;$("[data-hub=vo]").href=VO_URL;
   if(!pro&&!user.fin&&!user.vo){$(".hub-q").textContent="Akun ini belum punya akses aplikasi.";$(".hub-note").textContent="Hubungi admin untuk minta akses Prospek, Finance, atau Virtual Office.";$("#hub").hidden=false;document.body.classList.add("hubon");return}
   $(".hub-q").textContent="Mau buka apa?";
-  $(".hub-note").textContent=user.fin?"Bisa pindah kapan saja lewat tombol Prospek / Finance di menu, atau klik logo di kiri atas.":"Bisa kembali ke halaman ini kapan saja dengan klik logo di kiri atas.";
+  $(".hub-note").textContent=user.fin||user.vo?"Bisa pindah kapan saja lewat tombol pindah aplikasi di menu, atau klik logo di kiri atas.":"Bisa kembali ke halaman ini kapan saja dengan klik logo di kiri atas.";
   $("#hub").hidden=false;document.body.classList.add("hubon");
 }
 const hubMulti=()=>!!(user&&(user.fin||user.vo||user.pro===false));   // punya lebih dari 1 modul / bukan pengguna Prospek
@@ -2214,7 +2216,7 @@ function hubHide(){if(user&&user.pro===false)return;$("#hub").hidden=true;docume
 function hubAuto(){
   if(hubDone||!user)return;hubDone=true;
   // akun khusus Finance / Virtual Office: tidak masuk Prospek
-  if(user.pro===false){if(user.fin&&!user.vo&&!pinFromUrl){location.replace(FIN_URL);return}hubShow();return}
+  if(user.pro===false){if(user.fin&&!user.vo&&!pinFromUrl){location.replace(FIN_URL);return}if(user.vo&&!user.fin&&!pinFromUrl){location.replace(VO_URL);return}hubShow();return}
   if(!hubMulti()||ss_.get("pm_hub")||location.hash==="#p"){ss_.set("pm_hub","1");if(location.hash==="#p")history.replaceState(null,"",location.pathname+location.search);return}
   hubShow();
 }
@@ -2228,7 +2230,9 @@ document.addEventListener("click",e=>{
 function applyRole(){
   const a=isAdmin();
   setTimeout(hubAuto,0);
-  document.querySelectorAll("[data-finonly]").forEach(el=>el.hidden=!(user&&user.fin));
+  document.querySelectorAll("[data-finonly]").forEach(el=>el.hidden=!(user&&(user.fin||user.vo)));
+  document.querySelectorAll("[data-fin-go]").forEach(el=>el.hidden=!(user&&user.fin));
+  document.querySelectorAll("[data-vo-go]").forEach(el=>{el.hidden=!(user&&user.vo);el.href=VO_URL});
   if(user&&user.fin&&!document.getElementById("finPre")){const l=document.createElement("link");l.id="finPre";l.rel="prefetch";l.href=FIN_URL;document.head.appendChild(l)} // siapkan halaman Finance lebih awal
   document.querySelectorAll("[data-fin-go]").forEach(el=>el.href=FIN_URL);
   if(!ls.get("pm_view",null))setView(a?"home":"tugas");
@@ -2292,7 +2296,9 @@ $("#loginFrm").addEventListener("submit",async e=>{
     if(d.same&&mine){user=d.user;serverItems=cached.serverItems||[];localVer=d.ver;settings=Object.assign({sumber:[],brands:[],pics:[],vo:[],kota:[],invBrands:[],waTpl:{}},cached.settings||{});
       items=applyQueue(serverItems);saveLocal();applyRole();applySettings();render()}
     else loadData(d);$("#login").hidden=true;toast("Halo, "+d.user.name);sync();
-    if(d.user.fin&&(new URLSearchParams(location.search).get("ke")==="finance"||(d.user.pro===false&&!d.user.vo))){location.replace(FIN_URL);return}
+    {const ke=new URLSearchParams(location.search).get("ke");
+    if(d.user.fin&&(ke==="finance"||(d.user.pro===false&&!d.user.vo))){location.replace(FIN_URL);return}
+    if(d.user.vo&&(ke==="vo"||(d.user.pro===false&&!d.user.fin))){location.replace(VO_URL);return}}
   }catch(err){const c=String(err.code||""),k=c.split(":")[0],x=+c.split(":")[1]||0;
     $("#lPin").value="";
     if(k==="LOCK")lockLogin(x||15);

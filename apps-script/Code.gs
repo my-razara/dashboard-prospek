@@ -183,6 +183,8 @@ function route_(q) {
     case 'userSetPro': return userSetPro(q.token, q.name, q.pro);
     case 'finWho': return finWho(q.token);
     case 'finPayments': return finPayments(q.token, q.from);
+    case 'voWho': return voWho(q.token);
+    case 'voClients': return voClients(q.token);
   }
   throw new Error('UNKNOWN');
 }
@@ -1682,6 +1684,32 @@ function finPayments(token, from) {
     if ((Number(p.lunas) || 0) > 0 && d2 >= since) out.push(Object.assign({ ref: p.id + ':lunas', jenis: 'Pelunasan', tgl: d2, nominal: Number(p.lunas) || 0, bank: p.bankLunas || p.bankDp || '' }, base));
   });
   return out.sort((a, b) => b.tgl.localeCompare(a.tgl));
+}
+
+// Aplikasi Virtual Office: cek akses
+function voWho(token) {
+  const u = auth_(token);
+  if (!u.vo) throw new Error('NOVO');
+  return { name: u.name, role: u.role, vo: u.vo, fin: u.fin || '', pro: !!u.pro };
+}
+
+// Klien VO untuk aplikasi Virtual Office: layanan Sewa Virtual Office / paket yang termasuk VO, sudah bayar (DP / lunas)
+function voClients(token) {
+  const u = auth_(token);
+  if (!u.vo) throw new Error('NOVO');
+  const out = [];
+  readAll_(ss_()).forEach(p => {
+    if (!p.id) return;
+    const st = Array.isArray(p.statuses) ? p.statuses : String(p.statuses || '').split(',').map(x => x.trim());
+    if (st.indexOf('Delete') >= 0 || st.indexOf('Spam') >= 0 || st.indexOf('Lose') >= 0) return;
+    const isVo = p.layanan === 'Sewa Virtual Office' || !!p.paketVo;
+    const paid = (Number(p.dp) || 0) > 0 || !!p.tglDp || (Number(p.lunas) || 0) > 0 || !!p.tglLunas;
+    if (!isVo || !paid) return;
+    out.push({ id: p.id, perusahaan: p.perusahaan || '', nama: p.nama || '', wa: p.wa || '', email: p.email || '', layanan: p.layanan || '',
+      paket: p.paket || '', paketVo: p.paketVo || '', vo: p.vo || '', brand: p.brand || '', pic: p.pic || '',
+      tglDp: String(p.tglDp || '').slice(0, 10), tglLunas: String(p.tglLunas || '').slice(0, 10) });
+  });
+  return out;
 }
 
 function userSetFin(token, name, fin, finPt) {
