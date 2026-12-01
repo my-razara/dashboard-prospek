@@ -976,7 +976,8 @@ dialog.detdlg{width:min(480px,96vw);padding:0;background:var(--bg)}
 .dhint{display:block;color:var(--ink-3);font-size:11.5px;margin-top:8px}
 .dmoney{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 4px}
 .dmoney>div{text-align:center;border-right:1px solid var(--line);min-width:0}.dmoney>div:last-child{border:0}
-.dmoney small{display:block;font-size:12px;color:var(--ink-3)}.dmoney b{font-size:16px;letter-spacing:-.01em}
+.dmoney small{display:block;font-size:12px;color:var(--ink-3)}.dmoney b{display:block;font-size:14px;letter-spacing:-.02em;white-space:nowrap;padding:0 2px}
+.dmoney>div{padding:0 2px}
 .dmoney b.g{color:var(--ok-ink)}.dmoney b.r{color:var(--bad-ink)}
 .dacts{display:grid;gap:8px;margin-bottom:14px}
 .dact{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:var(--ink-2);cursor:pointer;text-decoration:none;min-width:0}
@@ -3931,7 +3932,7 @@ function detHTML(p){
     const st=tags(p).filter(t=>!WEEKS.includes(t));
     h+=`<div class="dbox dstage"><div class="h"><span>Status</span><b>${esc(st.join(", ")||"Prospek")}</b></div></div>`;
   }
-  if(pd||N(p.nilai))h+=`<div class="dbox dmoney"><div><small>Deal</small><b class="num">${pd?rpS(pd):"±"+rpS(p.nilai)}</b></div><div><small>Dibayar</small><b class="num g">${rpS(m.bayar)}</b></div><div><small>Sisa${p.invDue&&m.sisa>0?" · "+fmtD(p.invDue):""}</small><b class="num ${pd&&m.sisa>0?"r":"g"}">${pd?(m.sisa>0?rpS(m.sisa):"Lunas"):"–"}</b></div></div>`;
+  if(pd||N(p.nilai))h+=`<div class="dbox dmoney"><div><small>Deal</small><b class="num">${pd?rp(pd):"±"+rp(p.nilai)}</b></div><div><small>Dibayar</small><b class="num g">${rp(m.bayar)}</b></div><div><small>Sisa${p.invDue&&m.sisa>0?" · "+fmtD(p.invDue):""}</small><b class="num ${pd&&m.sisa>0?"r":"g"}">${pd?(m.sisa>0?rp(m.sisa):"Lunas"):"–"}</b></div></div>`;
   const acts=[];const w=waLink(p.wa);
   if(w&&!isAtasan())acts.push(`<a class="dact" href="${w}" target="_blank" rel="noopener" data-wapick="${p.id}"><span class="ic wa">${IC.wa}</span>WhatsApp</a>`);
   acts.push(`<button type="button" class="dact" data-inv="${p.id}"><span class="ic doc">${IC.doc}</span>${esc(docName(p))}</button>`);
