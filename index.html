@@ -1508,9 +1508,9 @@ select.bx-pill{padding-right:26px}
   <div class="mb">
     <form id="usrAdd" class="usr-add" novalidate>
       <b>Tambah pengguna</b>
-      <div class="usr-f"><input id="uName" placeholder="Nama" autocomplete="off" maxlength="40" aria-label="Nama"><input id="uEmail" type="email" placeholder="Email (Gmail)" autocomplete="off" aria-label="Email"><select id="uRole" aria-label="Peran"><optgroup label="Prospek"><option value="pic">PIC</option><option value="atasan">Atasan</option><option value="admin">Admin (semua aplikasi)</option></optgroup><optgroup label="Tanpa Prospek"><option value="fin">Finance saja</option><option value="vo">Virtual Office saja</option></optgroup></select><button class="btn primary" type="submit" id="uAddBtn">Tambah</button></div>
+      <div class="usr-f"><input id="uName" placeholder="Nama *" autocomplete="off" maxlength="40" aria-label="Nama"><input id="uEmail" type="email" placeholder="Email Gmail (opsional)" autocomplete="off" aria-label="Email"><select id="uRole" aria-label="Peran"><optgroup label="Prospek"><option value="pic">PIC</option><option value="atasan">Atasan</option><option value="admin">Admin (semua aplikasi)</option></optgroup><optgroup label="Tanpa Prospek"><option value="fin">Finance saja</option><option value="vo">Virtual Office saja</option></optgroup></select><button class="btn primary" type="submit" id="uAddBtn">Tambah</button></div>
       <div class="usr-f2" id="uExtra" hidden><select id="uAkses" aria-label="Hak akses"><option value="kelola">Bisa input &amp; ubah (kelola)</option><option value="lihat">Lihat saja</option></select><select id="uPt" aria-label="PT Finance"></select></div>
-      <p class="hint">PIN 6 angka dibuat otomatis dan dikirim ke email pengguna bersama link aplikasi.</p>
+      <p class="hint">Nama <span class="rq">*</span> wajib diisi, email opsional. PIN 6 angka dibuat otomatis dan dikirim ke email pengguna (kalau diisi) bersama link aplikasi.</p>
     </form>
     <div class="usr-res" id="usrRes" hidden></div>
     <div class="usr-err" id="usrErr" role="alert"></div>
@@ -1758,11 +1758,11 @@ select.bx-pill{padding-right:26px}
   <form id="payFrm" novalidate>
     <div class="mh"><h2 id="payTitle">DP masuk</h2><button class="x" type="button" data-close aria-label="Tutup">×</button></div>
     <div class="mb"><div class="form" style="grid-template-columns:1fr 1fr">
-      <label class="full">Harga layanan (Rp)<input name="pd" class="money" inputmode="numeric" placeholder="0"></label>
-      <label><span id="payLbl">Nominal DP (Rp)</span><input name="nom" class="money" inputmode="numeric" placeholder="0"></label>
-      <label>Tanggal<input name="tgl" type="date"></label>
-      <div class="full"><div class="items-h"><span>Ditransfer ke</span><span class="hint">Muncul di kwitansi</span></div><div class="chips" id="payBank"></div></div>
-      <p class="hint full" id="payInfo" style="margin:0"></p>
+      <label class="full"><span class="lt">Harga layanan (Rp) <span class="hint">(opsional)</span></span><input name="pd" class="money" inputmode="numeric" placeholder="0"></label>
+      <label><span class="lt"><span id="payLbl">Nominal DP (Rp)</span> <span class="rq" aria-hidden="true">*</span></span><input name="nom" class="money" inputmode="numeric" placeholder="0"></label>
+      <label><span class="lt">Tanggal <span class="rq" aria-hidden="true">*</span></span><input name="tgl" type="date"></label>
+      <div class="full"><div class="items-h"><span>Ditransfer ke <span class="hint">(opsional)</span></span><span class="hint">Muncul di kwitansi</span></div><div class="chips" id="payBank"></div></div>
+      <p class="hint full" style="margin:0">Kolom bertanda <span class="rq">*</span> wajib diisi.</p><p class="hint full" id="payInfo" style="margin:0"></p>
       <div class="err full" id="payErr"></div>
     </div></div>
     <div class="mf"><div style="display:flex;gap:8px;margin-left:auto"><button class="btn" type="button" data-close>Batal</button><button class="btn primary" type="submit">Simpan</button></div></div>
@@ -1791,9 +1791,9 @@ select.bx-pill{padding-right:26px}
   <form id="pinFrm" novalidate>
     <div class="mh"><h2 id="pinTtl">Ganti PIN</h2><button class="x" type="button" data-close aria-label="Tutup">×</button></div>
     <div class="mb"><div class="form" style="grid-template-columns:1fr">
-      <label>PIN lama<input id="pOld" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" pattern="[0-9]*"></label>
-      <label>PIN baru (6 angka)<input id="pNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" pattern="[0-9]*"></label>
-      <label>Ulangi PIN baru<input id="pNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" pattern="[0-9]*"></label>
+      <label><span class="lt">PIN lama <span class="rq" aria-hidden="true">*</span></span><input id="pOld" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" pattern="[0-9]*"></label>
+      <label><span class="lt">PIN baru (6 angka) <span class="rq" aria-hidden="true">*</span></span><input id="pNew" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" pattern="[0-9]*"></label>
+      <label><span class="lt">Ulangi PIN baru <span class="rq" aria-hidden="true">*</span></span><input id="pNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" pattern="[0-9]*"></label>
       <label class="mchk"><input type="checkbox" id="pShow"> Tampilkan PIN</label>
       <p class="hint">Ini PIN akun kamu sendiri. PIN pengguna lain diganti lewat menu Pengguna → Reset PIN. Hindari PIN mudah ditebak seperti 123456 atau 111111. Setelah diganti, akun ini otomatis keluar dari perangkat lain.</p>
       <div class="err" id="pinErr"></div>
@@ -1807,7 +1807,7 @@ select.bx-pill{padding-right:26px}
     <div class="mb">
       <div class="lq-seg" id="lqSeg2"><button type="button" data-q="Berkualitas">Berkualitas</button><button type="button" data-q="Tidak Berkualitas">Tidak berkualitas</button></div>
       <div class="lq-chips" id="lqChips2"></div>
-      <input id="lqText" placeholder="Alasan singkat" autocomplete="off" style="width:100%" aria-label="Alasan">
+      <input id="lqText" placeholder="Alasan singkat (opsional)" autocomplete="off" style="width:100%" aria-label="Alasan">
       <label class="mchk" style="margin-top:8px"><input type="checkbox" id="lqTanpa"> Chat pertama tidak pakai template iklan</label>
     </div>
     <div class="mf"><div style="display:flex;gap:8px;margin-left:auto"><button class="btn" type="button" data-close>Batal</button><button class="btn primary" type="submit">Simpan</button></div></div>
