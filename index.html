@@ -3006,7 +3006,7 @@ function invHTML(p){
   const useLogo=!!logo;
   const draft=!p.invNo&&!invStage(p),isPaid=!!sub&&sisa<=0&&!draft;
   const fin=isFinalInv(p),docDate=fin?(p.tglLunas||p.invDate):(N(p.dp)>0&&p.tglDp)||p.invDate||p.created;
-  const terms=fin?"2/2":"1/2"; // proforma = 1/2, invoice (sudah pelunasan) = 2/2
+  const terms=p.layanan==="Sewa Virtual Office"?"1/1":fin?"2/2":"1/2"; // Sewa VO sekali bayar = 1/1; lainnya proforma = 1/2, invoice (sudah pelunasan) = 2/2
   const fd=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"–";
   const fds=s=>new Date(s+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
   const R=n=>"IDR "+Math.round(N(n)).toLocaleString("en-US")+".00";
