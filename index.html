@@ -1308,6 +1308,7 @@ body.hubon{overflow:hidden}
 .bx-pill{border:1px solid var(--line);background:var(--panel);color:var(--ink-2);border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
 .bx-pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 select.bx-pill{padding-right:26px}
+.bx-dt{display:inline-flex;align-items:center;gap:4px}.bx-dt input.bx-pill{padding:6px 10px;color:var(--ink)}.bx-dt span{color:var(--ink-3)}
 .bx-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .bx-k small,.bx-k2 small{color:var(--ink-3);font-size:12px;font-weight:600;display:block}
 .bx-k b,.bx-k2 b{display:block;font-size:20px;margin:4px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4163,9 +4164,13 @@ function setQuick(q){setTimeout(()=>{try{wzPaint()}catch(e){}},0);quickMode=q;$(
 $("#qToggle").onclick=()=>setQuick(!quickMode);
 
 /* ---------- Dashboard atasan ---------- */
-let bossPer=ls.get("pm_bossper","month"),bossBrand="",finHtml="",finOk=null,finFrame=null;
+let bossPer=ls.get("pm_bossper","month"),bossF=ls.get("pm_bossf",""),bossT=ls.get("pm_bosst",""),bossBrand="",finHtml="",finOk=null,finFrame=null;
 const BX_COL=["#3B47D9","#12A150","#E8A33B","#7C86FF","#D92D20","#14B8A6","#8A93A6"];
 function bossRange(){
+  if(bossPer==="custom"){let f=bossF||TODAY,t=bossT||TODAY;if(f>t)[f,t]=[t,f];
+    const D0=x=>new Date(x+"T00:00:00"),n=Math.round((D0(t)-D0(f))/864e5)+1,pt=iso(new Date(D0(f).getTime()-864e5)),pf=iso(new Date(D0(f).getTime()-n*864e5));
+    const fm=x=>{const d=D0(x);return d.getDate()+" "+BLN[d.getMonth()].slice(0,3)+" "+d.getFullYear()};
+    return {f,t,pf,pt,lbl:f===t?fm(f):fm(f)+" – "+fm(t),pl:"sebelumnya"}}
   if(bossPer==="year"){const Y=TODAY.slice(0,4);return {f:Y+"-01-01",t:Y+"-12-31",pf:(Y-1)+"-01-01",pt:(Y-1)+"-12-31",lbl:"Tahun "+Y,pl:"tahun lalu"}}
   const R=rpPeriod(bossPer==="week"?"week":bossPer==="lastmonth"?"lastmonth":"month");
   const lbl=bossPer==="week"?"Minggu ini":bossPer==="lastmonth"?BLN[+R.f.slice(5,7)-1]+" "+R.f.slice(0,4):BLN[+R.f.slice(5,7)-1]+" "+R.f.slice(0,4);
@@ -4186,7 +4191,7 @@ function renderBoss(){
   const rd=(cur.rate-prev.rate)*100;
   const brands=[...new Set(items.map(brandOf).filter(x=>x&&x!=="–"))].sort();
   let h=`<div class="bx-top"><div><div class="bx-sub">Ringkasan ${esc(R.lbl)}${bossBrand?" · "+esc(bossBrand):""} · ${items.length} data</div></div>
-    <div class="bx-f">${[["week","Minggu ini"],["month","Bulan ini"],["lastmonth","Bulan lalu"],["year","Tahun ini"]].map(([k,l])=>`<button type="button" class="bx-pill${bossPer===k?" on":""}" data-bper="${k}">${l}</button>`).join("")}
+    <div class="bx-f">${[["week","Minggu ini"],["month","Bulan ini"],["lastmonth","Bulan lalu"],["year","Tahun ini"],["custom","📅 Pilih tanggal"]].map(([k,l])=>`<button type="button" class="bx-pill${bossPer===k?" on":""}" data-bper="${k}">${l}</button>`).join("")}${bossPer==="custom"?`<span class="bx-dt"><input type="date" class="bx-pill" data-bf value="${esc(R.f)}" max="${TODAY}" aria-label="Dari tanggal"><span>–</span><input type="date" class="bx-pill" data-bt value="${esc(R.t)}" aria-label="Sampai tanggal"></span>`:""}
     <select class="bx-pill" data-bbrand aria-label="Brand"><option value="">Semua brand</option>${brands.map(b=>`<option${b===bossBrand?" selected":""}>${esc(b)}</option>`).join("")}</select>
     <button type="button" class="btn primary sm" data-bpdf>⤓ Unduh PDF</button></div></div>`;
   const k=(l,v,s)=>`<div class="card bx-k"><small>${l}</small><b class="num">${v}</b>${s}</div>`;
@@ -4240,10 +4245,11 @@ window.addEventListener("message",e=>{
   const box=$("#bxFin");if(box)box.innerHTML=finOk?finHtml:`<div class="card bx-c mu">${esc(e.data.msg||"Data keuangan belum bisa dimuat.")}</div>`;
 });
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-bper]");if(b){bossPer=b.dataset.bper;ls.set("pm_bossper",bossPer);renderBoss();return}
+  const b=e.target.closest("[data-bper]");if(b){bossPer=b.dataset.bper;ls.set("pm_bossper",bossPer);if(bossPer==="custom"&&!bossF){bossF=TODAY.slice(0,8)+"01";bossT=TODAY}renderBoss();return}
   if(e.target.closest("[data-bpdf]")){bossPdf();return}
 });
-document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches("[data-bbrand]")){bossBrand=e.target.value;renderBoss()}});
+document.addEventListener("change",e=>{if(!e.target.matches)return;if(e.target.matches("[data-bbrand]")){bossBrand=e.target.value;renderBoss()}
+  else if(e.target.matches("[data-bf],[data-bt]")&&e.target.value){if(e.target.matches("[data-bf]"))bossF=e.target.value;else bossT=e.target.value;if(bossF&&bossT&&bossF>bossT)[bossF,bossT]=[bossT,bossF];ls.set("pm_bossf",bossF);ls.set("pm_bosst",bossT);renderBoss()}});
 function bossPdf(){
   const el=$("#bossV");if(!el)return;const css=$("#bossCss").textContent,R=bossRange();
   const body=el.innerHTML.replace(/<div class="bx-f">[\s\S]*?<\/div><\/div>/,"</div>");
