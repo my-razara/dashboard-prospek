@@ -1348,6 +1348,69 @@ select.bx-pill{padding-right:26px}
 </style>
 </head>
 <body>
+<style>
+/* ---------- pilihan panjang bisa diketik (dipakai otomatis di semua <select> yang isinya banyak) ---------- */
+#ssDlg{border:0;padding:0;margin:auto;width:min(480px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 40px));border-radius:16px;background:var(--panel,#fff);color:var(--ink,#0E1525);box-shadow:0 20px 60px -10px rgba(0,0,0,.35);display:none;flex-direction:column;overflow:hidden}
+#ssDlg[open]{display:flex}
+#ssDlg::backdrop{background:rgba(10,14,26,.45)}
+#ssDlg .ss-h{display:flex;gap:8px;align-items:center;padding:12px 12px 10px;border-bottom:1px solid var(--line,#E7EAF0)}
+#ssDlg .ss-h b{flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ssDlg .ss-x{border:0;background:var(--panel-2,#F7F8FA);color:var(--ink-2,#4A5468);width:34px;height:34px;border-radius:10px;font-size:20px;line-height:1;cursor:pointer;flex:none}
+#ssDlg .ss-q{margin:10px 12px 6px;padding:11px 12px;border:1.5px solid var(--line,#E7EAF0);border-radius:11px;font:inherit;font-size:16px;background:var(--bg,#F4F5F8);color:inherit;outline:none;width:auto}
+#ssDlg .ss-q:focus{border-color:var(--ink-3,#8A93A6)}
+#ssDlg .ss-l{overflow:auto;padding:4px 6px 10px;flex:1;min-height:120px;overscroll-behavior:contain}
+#ssDlg .ss-o{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:15px;padding:11px 10px;border-radius:10px;cursor:pointer;overflow-wrap:anywhere}
+#ssDlg .ss-o:hover,#ssDlg .ss-o.f{background:var(--panel-2,#F2F4F8)}
+#ssDlg .ss-o.on{font-weight:700;background:var(--panel-2,#F2F4F8)}#ssDlg .ss-o.on::after{content:" ✓"}
+#ssDlg .ss-o[disabled]{opacity:.45;cursor:default}
+#ssDlg .ss-g{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3,#8A93A6);padding:10px 10px 4px}
+#ssDlg .ss-e{padding:18px 10px;color:var(--ink-3,#8A93A6);font-size:14px;text-align:center}
+#ssDlg mark{background:#FFE58A;color:#111;border-radius:3px}
+@media (max-width:600px){#ssDlg{margin:8px auto auto;width:calc(100% - 16px);max-width:100%;max-height:calc(100dvh - 16px)}} /* di HP nempel atas, supaya kolom cari tidak ketutup keyboard */
+</style>
+<script>
+(function(){
+  var MIN=11; // pilihan lebih dari 10 → bisa diketik
+  var nrm=function(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim()};
+  var big=function(s){return s&&s.tagName==="SELECT"&&!s.multiple&&!s.disabled&&!s.hasAttribute("data-nosrch")&&s.options.length>=MIN};
+  var D,Q,L,T,cur=null,items=[],fi=-1;
+  function mk(){if(D)return;D=document.createElement("dialog");D.id="ssDlg";D.innerHTML='<div class="ss-h"><b></b><button type="button" class="ss-x" aria-label="Tutup">×</button></div><input class="ss-q" type="search" placeholder="Ketik untuk mencari…" autocomplete="off" enterkeyhint="done"><div class="ss-l" role="listbox"></div>';
+    document.body.appendChild(D);T=D.querySelector("b");Q=D.querySelector(".ss-q");L=D.querySelector(".ss-l");
+    D.querySelector(".ss-x").onclick=function(){D.close()};
+    D.addEventListener("click",function(e){if(e.target===D){D.close();return}var b=e.target.closest(".ss-o");if(b&&!b.disabled)pick(b.dataset.i)});
+    D.addEventListener("close",function(){if(cur){try{cur.focus({preventScroll:true})}catch(_){}}cur=null});
+    Q.addEventListener("input",function(){draw(Q.value)});
+    Q.addEventListener("keydown",function(e){var bs=L.querySelectorAll(".ss-o:not([disabled])");if(!bs.length)return;
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();fi=(fi+(e.key==="ArrowDown"?1:-1)+bs.length)%bs.length;bs.forEach(function(b,i){b.classList.toggle("f",i===fi)});bs[fi].scrollIntoView({block:"nearest"})}
+      else if(e.key==="Enter"){e.preventDefault();pick((bs[fi>=0?fi:0]).dataset.i)}});
+  }
+  function lbl(s){var l=s.closest("label"),t=l?(l.querySelector(":scope > span,:scope > b")||l).textContent:"";if(!t&&s.id){var x=document.querySelector('label[for="'+s.id+'"]');if(x)t=x.textContent}
+    t=String(t||"").replace(/\s+/g," ").trim();var o=s.options[0];if(o)t=t.replace(o.text,"").trim();return t.replace(/\*/g,"").trim()||"Pilih"}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function draw(q){var nq=nrm(q),ws=nq?nq.split(" "):[],h="",n=0,g=null;fi=-1;
+    items.forEach(function(o,i){if(o.ph&&nq)return;var hay=o.k;if(ws.some(function(w){return hay.indexOf(w)<0}))return;
+      if(o.g!==g){g=o.g;if(g)h+='<div class="ss-g">'+esc(g)+'</div>'}
+      h+='<button type="button" class="ss-o'+(o.on?" on":"")+'" data-i="'+i+'"'+(o.dis?" disabled":"")+' role="option">'+esc(o.t)+'</button>';n++});
+    L.innerHTML=n?h:'<div class="ss-e">Tidak ditemukan. Coba kata lain.</div>';
+  }
+  function open(s){mk();cur=s;var idx=s.selectedIndex;
+    items=[].map.call(s.options,function(o,i){var g=o.parentNode&&o.parentNode.tagName==="OPTGROUP"?o.parentNode.label:"";return{t:o.text,v:o.value,k:nrm(o.text+" "+g),g:g,on:i===idx&&o.value!=="",dis:o.disabled,ph:o.value===""&&i===0,i:i}});
+    T.textContent=lbl(s);Q.value="";draw("");D.showModal();
+    var on=L.querySelector(".ss-o.on");if(on)on.scrollIntoView({block:"center"});
+    // di HP keyboard langsung muncul supaya bisa ketik; di layar besar juga langsung fokus
+    setTimeout(function(){try{Q.focus({preventScroll:true})}catch(_){Q.focus()}},30);
+  }
+  function pick(i){var o=items[+i],s=cur;if(!o||!s)return;var ch=s.selectedIndex!==o.i;s.selectedIndex=o.i;D.close();
+    if(ch){s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))}}
+  var tch=0,tx=0,ty=0;
+  document.addEventListener("touchstart",function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY},{passive:true,capture:true});
+  document.addEventListener("touchend",function(e){var s=e.target;if(!big(s))return;var t=e.changedTouches[0];if(Math.abs(t.clientX-tx)>10||Math.abs(t.clientY-ty)>10)return; // lagi scroll, bukan ketuk
+    e.preventDefault();tch=Date.now();open(s)},{passive:false,capture:true});
+  document.addEventListener("mousedown",function(e){var s=e.target;if(!big(s)||e.button)return;e.preventDefault();if(Date.now()-tch<800)return;open(s)},true);
+  document.addEventListener("keydown",function(e){var s=e.target;if(!big(s))return;if(e.key==="Enter"||e.key===" "||(e.altKey&&e.key==="ArrowDown")||e.key==="F4"){e.preventDefault();open(s)}},true);
+  window.ssOpen=open;
+})();
+</script>
 <div id="sp" aria-hidden="true"><div class="sp-lg"><i></i><i></i><img src="icons/icon-192.png" alt=""></div><div class="sp-nm">Prospek</div><div class="sp-sb">Menyiapkan data<span class="sp-d"><span>.</span><span>.</span><span>.</span></span></div><div class="sp-bar"><b></b></div></div>
 <style>
 #sp{--spc:#3B47D9;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg,#F4F5F8);transition:opacity .35s ease,visibility .35s}
