@@ -1348,6 +1348,36 @@ select.bx-pill{padding-right:26px}
 </style>
 </head>
 <body>
+<div id="sp" aria-hidden="true"><div class="sp-lg"><i></i><i></i><img src="icons/icon-192.png" alt=""></div><div class="sp-nm">Prospek</div><div class="sp-sb">Menyiapkan data<span class="sp-d"><span>.</span><span>.</span><span>.</span></span></div><div class="sp-bar"><b></b></div></div>
+<style>
+#sp{--spc:#3B47D9;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg,#F4F5F8);transition:opacity .35s ease,visibility .35s}
+#sp.out{opacity:0;visibility:hidden}
+#sp .sp-lg{position:relative;width:96px;height:96px}
+#sp .sp-lg img{position:relative;width:96px;height:96px;border-radius:26px;box-shadow:0 10px 30px -8px color-mix(in srgb,var(--spc) 55%,transparent);animation:spPop .7s cubic-bezier(.2,1.4,.4,1) both,spFlt 2.4s ease-in-out .7s infinite}
+#sp .sp-lg i{position:absolute;inset:0;border-radius:30px;border:2px solid var(--spc);opacity:0;animation:spRing 1.6s ease-out .5s infinite}
+#sp .sp-lg i+i{animation-delay:1.3s}
+#sp .sp-nm{font-weight:800;font-size:20px;color:var(--ink,#0E1525);letter-spacing:-.01em;animation:spUp .5s ease .35s both}
+#sp .sp-sb{font-size:13px;color:var(--ink-3,#8A93A6);margin-top:-12px;animation:spUp .5s ease .5s both}
+#sp .sp-bar{width:140px;height:4px;border-radius:9px;background:color-mix(in srgb,var(--spc) 15%,transparent);overflow:hidden;animation:spUp .5s ease .6s both}
+#sp .sp-bar b{display:block;width:40%;height:100%;border-radius:9px;background:var(--spc);animation:spSl 1.1s ease-in-out infinite}
+#sp .sp-d span{display:inline-block;animation:spBl 1.2s infinite}#sp .sp-d span:nth-child(2){animation-delay:.2s}#sp .sp-d span:nth-child(3){animation-delay:.4s}
+@keyframes spPop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes spFlt{50%{transform:translateY(-6px)}}
+@keyframes spRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.7);opacity:0}}
+@keyframes spUp{0%{transform:translateY(10px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes spSl{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@keyframes spBl{0%,100%{opacity:.2}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#sp *{animation:none!important}}
+</style>
+<script>
+/* layar pembuka beranimasi: tampil sekali per sesi (bukan tiap pindah app), minimal ±0,9 dtk, hilang begitu app siap */
+(function(){var s=document.getElementById("sp"),K="sp_prospek",q=location.search,t0=Date.now(),d=false,first=true;
+ try{first=!sessionStorage.getItem(K);sessionStorage.setItem(K,"1")}catch(e){}
+ if(/[?&](embed|keluar|gantipin)=/.test(q)||!first){s.remove();window.spDone=function(){};return}
+ window.spDone=function(){if(d)return;d=true;setTimeout(function(){s.classList.add("out");setTimeout(function(){s.remove()},400)},Math.max(0,900-(Date.now()-t0)))};
+ setTimeout(window.spDone,10000);})();
+</script>
+
 <div class="shell">
 <aside class="side" aria-label="Menu utama">
   <div class="side-brand"><span class="side-logo app-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><rect x="14" y="34" width="9" height="16" rx="4.5" fill="#fff"/><rect x="27.5" y="25" width="9" height="25" rx="4.5" fill="#fff"/><rect x="41" y="14" width="9" height="36" rx="4.5" fill="#FFC53D"/></svg></span><div><b>Prospek</b><small>Monitoring &amp; pengerjaan</small></div></div>
@@ -4408,17 +4438,17 @@ applySettings();updPaket();render();try{bulkPaint()}catch(e){}
   // ganti PIN dari aplikasi Finance (?gantipin=finance)
   const gp=new URLSearchParams(location.search).get("gantipin");if(gp){pinFromUrl=true;history.replaceState(null,"",location.pathname);if(token)setTimeout(()=>{if(user&&user.role==="admin")openPin(gp==="finance"?"finance":"");else if(gp==="finance")location.href=FIN_URL},400)}
   // keluar dari aplikasi Finance (?keluar=1)
-  if(new URLSearchParams(location.search).get("keluar")){history.replaceState(null,"",location.pathname);if(token&&navigator.onLine)call("logout").catch(()=>{});showLogin("");return}
+  if(new URLSearchParams(location.search).get("keluar")){history.replaceState(null,"",location.pathname);if(token&&navigator.onLine)call("logout").catch(()=>{});showLogin("");window.spDone&&spDone();return}
   const cached=ls.get(K.data,null);
   if(token&&cached&&cached.user){
     // buka instan dari data di perangkat, lalu sinkron di belakang
     user=cached.user;serverItems=cached.serverItems||[];localVer=cached.ver||"0";
     settings=Object.assign({sumber:[],brands:[],pics:[],vo:[],kota:[],invBrands:[],waTpl:{}},cached.settings||{});
-    items=applyQueue(serverItems);applyRole();applySettings();render();$("#login").hidden=true;syncState();sync();
+    items=applyQueue(serverItems);applyRole();applySettings();render();$("#login").hidden=true;syncState();sync();window.spDone&&spDone();
   }else if(token&&navigator.onLine){
     $("#login").hidden=false;$("#loginErr").textContent="Memuat data…";
-    call("getAll").then(d=>{loadData(d);$("#login").hidden=true;$("#loginErr").textContent="";syncState()}).catch(()=>showLogin(""));
-  }else showLogin("");
+    call("getAll").then(d=>{loadData(d);$("#login").hidden=true;$("#loginErr").textContent="";syncState();window.spDone&&spDone()}).catch(()=>{showLogin("");window.spDone&&spDone()});
+  }else{showLogin("");window.spDone&&spDone()}
 })();
 })();
 </script>
