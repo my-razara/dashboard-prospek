@@ -1750,7 +1750,7 @@ select.bx-pill{padding-right:26px}
     </div></div>
   <div class="kat" id="invMode" hidden><button type="button" data-im="inv" id="invTab">Proforma</button><button type="button" data-im="dp">Kwitansi DP</button><button type="button" data-im="lunas">Kwitansi pelunasan</button></div>
   <div class="inote" id="invNote" hidden></div>
-  <label class="inv-grp" id="invGrpWrap" hidden style="padding:8px 16px;border-bottom:1px solid var(--line)"><input type="checkbox" id="invGrp" checked> Gabungkan semua PT di grup ini jadi 1 invoice</label>
+  <label class="inv-grp" id="invGrpWrap" hidden style="padding:8px 16px;border-bottom:1px solid var(--line)"><input type="checkbox" id="invGrp"> Gabungkan semua PT di grup ini jadi 1 invoice</label>
   <div class="inv-opt" id="invOpt"><div class="inv-rek"><span>Rekening tujuan &amp; atas nama <small>(boleh lebih dari 1)</small></span><details id="invRekBox"><summary id="invRekSum"></summary><div id="invRekList"></div></details></div><label>Logo<select id="invLogoSel"></select></label></div>
   <div id="invBody"><div id="invScale"><div id="invDoc"></div></div></div>
 </dialog>
@@ -3139,7 +3139,7 @@ function fitInv(){
   doc.style.transform=`scale(${k})`;sc.style.width=(794*k)+"px";sc.style.height=(doc.offsetHeight*k)+"px";
 }
 // invoice gabungan untuk 1 grup: semua PT jadi item, total dijumlahkan
-let invCombine=true;
+let invCombine=false;   // default: tiap PT punya invoice sendiri (nama & nomor beda); bisa digabung lewat centang
 function groupInvoice(p){
   const g=groupOf(p);if(g.length<2)return p;
   const lead=g.find(x=>x.id===x.grup)||p;
