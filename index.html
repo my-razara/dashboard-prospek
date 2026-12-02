@@ -1600,9 +1600,10 @@ select.bx-pill{padding-right:26px}
           <label><span class="lt">Nama kontak <span class="rq" aria-hidden="true">*</span></span><input name="nama" autocomplete="off" aria-required="true"></label>
           <label class="qh" id="ptOneWrap">Perusahaan / calon PT<input name="perusahaan" autocomplete="off"></label>
           <div class="full multi" id="multiWrap">
-            <label class="mchk"><input type="checkbox" id="multiOn"> Order lebih dari 1 PT</label>
+            <label class="mchk"><input type="checkbox" id="multiOn"> <span id="multiLbl">Order lebih dari 1 PT</span></label>
+            <p class="hint" id="multiGrp" hidden style="margin:6px 0 0"></p>
             <div id="multiBox" hidden>
-              <label>Daftar nama PT <span class="hint">(satu nama per baris)</span><textarea name="ptList" rows="5" placeholder="PT Maju Jaya&#10;PT Sinar Abadi&#10;PT Karya Bersama"></textarea></label>
+              <label><span id="ptListLbl">Daftar nama PT</span> <span class="hint">(satu nama per baris)</span><textarea name="ptList" rows="5" placeholder="PT Maju Jaya&#10;PT Sinar Abadi&#10;PT Karya Bersama"></textarea></label>
               <p class="hint" id="multiInfo">Tiap PT dibuat jadi data sendiri dengan kontak, sumber, layanan & paket yang sama. Follow-up cukup sekali untuk satu grup.</p>
             </div>
           </div>
@@ -2747,14 +2748,19 @@ function openForm(id){
   F.paketVo.value=d.paketVo||"";updPaket(d.paket||"");updBrand();
   const s=tags(d);frm.querySelectorAll('input[name="stat"]').forEach(c=>c.checked=s.includes(c.value));
   showAutoWeek();
-  $("#multiWrap").hidden=!!p;$("#multiOn").checked=false;$("#multiBox").hidden=true;F.ptList.value="";$("#ptOneWrap").classList.remove("mhide");
+  // tambah PT: saat buat baru (daftar PT) & saat edit (PT tambahan masuk ke grup data ini)
+  $("#multiWrap").hidden=false;$("#multiOn").checked=false;$("#multiBox").hidden=true;F.ptList.value="";$("#ptOneWrap").classList.remove("mhide");
+  {const g=p?groupOf(p):[];$("#multiLbl").textContent=p?"Tambah PT lain ke order ini":"Order lebih dari 1 PT";$("#ptListLbl").textContent=p?"PT tambahan":"Daftar nama PT";
+   F.ptList.placeholder=p?"PT Sinar Abadi\nPT Karya Bersama":"PT Maju Jaya\nPT Sinar Abadi\nPT Karya Bersama";
+   $("#multiGrp").hidden=g.length<2;$("#multiGrp").textContent=g.length>1?`Sudah 1 grup (${g.length} PT): `+g.map(x=>x.perusahaan||x.nama).join(", "):"";multiInfoSet()}
   invFormFill(d,p);
   updSum();dlg.showModal();wzStart();if(!wzOn())F.nama.focus();
 }
 $("#addBtn").onclick=()=>openForm();
-$("#multiOn").addEventListener("change",e=>{const on=e.target.checked;$("#multiBox").hidden=!on;$("#ptOneWrap").classList.toggle("mhide",on);if(on){if(F.perusahaan.value&&!F.ptList.value)F.ptList.value=F.perusahaan.value+"\n";setTimeout(()=>F.ptList.focus(),0)}});
+$("#multiOn").addEventListener("change",e=>{const on=e.target.checked;$("#multiBox").hidden=!on;if(editingId){if(on)setTimeout(()=>F.ptList.focus(),0);return}$("#ptOneWrap").classList.toggle("mhide",on);if(on){if(F.perusahaan.value&&!F.ptList.value)F.ptList.value=F.perusahaan.value+"\n";setTimeout(()=>F.ptList.focus(),0)}});
 const ptLines=()=>[...new Set(String(F.ptList.value||"").split("\n").map(x=>x.trim()).filter(Boolean))];
-F.ptList.addEventListener("input",()=>{const n=ptLines().length;$("#multiInfo").textContent=n>1?`Akan dibuat ${n} data (1 grup). Follow-up cukup sekali untuk grup ini.`:"Tiap PT dibuat jadi data sendiri dengan kontak, sumber, layanan & paket yang sama. Follow-up cukup sekali untuk satu grup."});
+function multiInfoSet(){const n=ptLines().length;$("#multiInfo").textContent=editingId?(n?`${n} PT baru akan ditambahkan ke grup ini.`:"Tiap PT tambahan dibuat jadi data sendiri (kontak, sumber, layanan, paket & harga sama) dan masuk 1 grup dengan data ini. Pembayaran PT baru mulai dari kosong.")+" Bisa digabung jadi 1 invoice.":n>1?`Akan dibuat ${n} data (1 grup). Follow-up cukup sekali untuk grup ini.`:"Tiap PT dibuat jadi data sendiri dengan kontak, sumber, layanan & paket yang sama. Follow-up cukup sekali untuk satu grup."}
+F.ptList.addEventListener("input",multiInfoSet);
 frm.addEventListener("submit",async e=>{
   e.preventDefault();const wantInv=showInvAfter;showInvAfter=false;
   const v=k=>String(F[k].value||"").trim();
@@ -2768,6 +2774,12 @@ frm.addEventListener("submit",async e=>{
   const multi=!editingId&&$("#multiOn").checked,pts=multi?ptLines():[];
   if(multi&&pts.length<2){$("#err").textContent="Isi minimal 2 nama PT (satu per baris), atau matikan 'Order lebih dari 1 PT'.";F.ptList.focus();return}
   const prev=editingId?items.find(x=>x.id===editingId):null;
+  let extra=[];
+  if(editingId&&$("#multiOn").checked){
+    const ada=new Set(groupOf(prev).map(x=>norm(x.perusahaan)).concat([norm(v("perusahaan"))]));
+    extra=ptLines().filter(x=>!ada.has(norm(x)));
+    if(!extra.length){$("#err").textContent=ptLines().length?"Nama PT itu sudah ada di grup ini.":"Isi minimal 1 nama PT tambahan, atau hilangkan centang 'Tambah PT lain'.";F.ptList.focus();return}
+  }
   const wk=v("minggu")||weekOf(v("created")||TODAY);
   const st=(wk?[wk]:[]).concat([...frm.querySelectorAll('input[name="stat"]:checked')].map(c=>c.value).filter(x=>!WEEKS.includes(x)));
   const src=settings.sumber.find(x=>x.n===sumberVal());
@@ -2798,6 +2810,27 @@ frm.addEventListener("submit",async e=>{
         fixItems(m,pts[k]);await persist(m);
       }
       dlg.close();toast(`${pts.length} PT ditambahkan dalam 1 grup`);
+    }catch(err){$("#err").textContent="Gagal menyimpan. Periksa koneksi lalu coba lagi."}
+    finally{$("#saveBtn").disabled=false}
+    return;
+  }
+  if(extra.length){
+    // PT tambahan saat edit: data ini jadi/ tetap pemimpin grup, PT baru = anggota (pembayaran mulai kosong)
+    if(!p.grup)p.grup=p.id;
+    const its=parseItems(p).map((i,k)=>k===0?Object.assign({},i,{d:String(i.d||"").replace(" — "+(prev&&prev.perusahaan||p.perusahaan),"")}):i);
+    const fixItems=(x,pt)=>{const a=parseItems(x);if(a.length&&!a.some(i=>String(i.d||"").includes(pt)))x.invItems=JSON.stringify(a.map((i,k)=>k===0?Object.assign({},i,{d:i.d+" — "+pt}):i))};
+    if(p.perusahaan)fixItems(p,p.perusahaan);
+    const awal=p.statuses.filter(x=>!PROC.includes(x)||x==="Waiting DP");
+    $("#saveBtn").disabled=true;
+    try{
+      await persist(p);
+      for(let k=0;k<extra.length;k++){
+        const m=Object.assign({},p,{id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+k,perusahaan:extra[k],grup:p.grup,invNo:"",fuDone:"",fuChoice:"",invItems:JSON.stringify(its),
+          dp:0,lunas:0,tglDp:"",tglLunas:"",bankDp:"",bankLunas:"",selesai:"",statuses:awal.slice()});
+        ["invPayDate","invDpDate","invLunasDate"].forEach(f=>{if(f in m)m[f]=""});
+        fixItems(m,extra[k]);await persist(m);
+      }
+      dlg.close();toast(`Perubahan disimpan · ${extra.length} PT ditambahkan ke grup`);
     }catch(err){$("#err").textContent="Gagal menyimpan. Periksa koneksi lalu coba lagi."}
     finally{$("#saveBtn").disabled=false}
     return;
