@@ -2654,7 +2654,7 @@ function render(){
   // ---- tugas hari ini (satu daftar: Telat / Hari ini / Nilai lead) ----
   const actv=B.filter(p=>["prospek","proses"].includes(phase(p)));
   const dpWait=actv.filter(p=>curStep(p)===0&&!hasDp(p)).sort((a,b)=>String(a.created).localeCompare(String(b.created)));
-  const overdue=actv.filter(p=>pdOf(p)&&money(p).sisa>0&&p.invDue&&p.invDue<TODAY).sort((a,b)=>a.invDue.localeCompare(b.invDue));
+  const overdue=[];   // tagihan lewat jatuh tempo tidak dimasukkan ke Tugas (fokus follow-up); tetap terlihat di Dashboard Atasan (piutang telat)
   const lqP=lqPending(B).sort((a,b)=>String(a.created).localeCompare(String(b.created)));
   const updL=B.filter(p=>{const g=progInfo(p);return g&&!g.asked}).sort((a,b)=>progInfo(b).days-progInfo(a).days);
   renderToday({ib,due,dpWait,overdue,lqP,B,updL});
