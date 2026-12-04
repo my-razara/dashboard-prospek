@@ -1702,7 +1702,10 @@ function voClients(token) {
     if (!p.id) return;
     const st = Array.isArray(p.statuses) ? p.statuses : String(p.statuses || '').split(',').map(x => x.trim());
     if (st.indexOf('Delete') >= 0 || st.indexOf('Spam') >= 0 || st.indexOf('Lose') >= 0) return;
-    const isVo = p.layanan === 'Sewa Virtual Office' || !!p.paketVo;
+    // paket PT/CV yang termasuk VO (PIV, PIP, PTL, PTV, CIV, ...: semua kecuali berakhiran O) tetap masuk walau 'Paket VO' belum dipilih
+    const pk = String(p.paket || '').trim().toUpperCase();
+    const pkVo = ['PTO','PIO','PIP','PIV','PTL','PTV','CTO','CIO','CIP','CIV','CVL','CVV','CTL','CTV'].indexOf(pk) >= 0 && !/O$/.test(pk);
+    const isVo = p.layanan === 'Sewa Virtual Office' || !!p.paketVo || pkVo;
     const paid = (Number(p.dp) || 0) > 0 || !!p.tglDp || (Number(p.lunas) || 0) > 0 || !!p.tglLunas;
     if (!isVo || !paid) return;
     out.push({ id: p.id, perusahaan: p.perusahaan || '', nama: p.nama || '', wa: p.wa || '', email: p.email || '', layanan: p.layanan || '',
