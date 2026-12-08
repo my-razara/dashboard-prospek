@@ -1701,7 +1701,7 @@ select.bx-pill{padding-right:26px}
             </div>
           </div>
           <label>No. WhatsApp<input name="wa" inputmode="tel" placeholder="0812…" autocomplete="off"><span class="hint dup-hint" id="dupHint"></span></label>
-          <label><span class="lt">Sumber iklan <span class="rq" aria-hidden="true">*</span></span><select name="sumber" aria-required="true"></select><input name="sumberLain" placeholder="Ketik sumber, mis. TikTok, Pameran, Teman" autocomplete="off" hidden><span class="hint" id="brandHint"></span></label>
+          <label><span class="lt">Sumber <span class="rq" aria-hidden="true">*</span></span><select name="sumber" aria-required="true"></select><input name="sumberLain" placeholder="Ketik sumber, mis. TikTok, Pameran, Teman" autocomplete="off" hidden><span class="hint" id="brandHint"></span></label>
           <label><span class="lt">PIC <span class="rq" aria-hidden="true">*</span></span><select name="pic" aria-required="true"></select></label>
           <label><span class="lt">Tanggal masuk <span class="rq" aria-hidden="true">*</span></span><input name="created" type="date" aria-required="true"></label>
           <div hidden><select name="bulan"></select><select name="minggu"></select></div>
@@ -2858,7 +2858,7 @@ frm.addEventListener("submit",async e=>{
   e.preventDefault();const wantInv=showInvAfter;showInvAfter=false;
   const v=k=>String(F[k].value||"").trim();
   if(!v("nama")){$("#err").textContent="Isi nama kontak dulu.";F.nama.focus();return}
-  if(!v("sumber")){$("#err").textContent="Pilih sumber iklan.";F.sumber.focus();return}
+  if(!v("sumber")){$("#err").textContent="Pilih sumber.";F.sumber.focus();return}
   if(isOtherSrc()&&!sumberVal()){$("#err").textContent="Ketik sumber lainnya dulu.";F.sumberLain.focus();return}
   if(isAdmin()&&!v("pic")){$("#err").textContent="Pilih PIC.";F.pic.focus();return}
   if(!v("created")){$("#err").textContent="Isi tanggal masuk.";F.created.focus();return}
@@ -4459,7 +4459,7 @@ function wzPaint(){
 function wzStart(){wzIdx=0;wzPaint()}
 function wzCheck(){ // isian wajib di halaman ini
   const v=k=>String(F[k].value||"").trim(),P=wzPages(),c=P[wzIdx];if(!c||c.s!==frm.querySelector(".mb>.sec"))return "";
-  if(c.p===1){if(!v("nama"))return ["Isi nama kontak dulu.",F.nama];if(!v("sumber"))return ["Pilih sumber iklan.",F.sumber];if(isOtherSrc()&&!sumberVal())return ["Ketik sumber lainnya dulu.",F.sumberLain];if(isAdmin()&&!v("pic"))return ["Pilih PIC.",F.pic];if(!v("created"))return ["Isi tanggal masuk.",F.created]}
+  if(c.p===1){if(!v("nama"))return ["Isi nama kontak dulu.",F.nama];if(!v("sumber"))return ["Pilih sumber.",F.sumber];if(isOtherSrc()&&!sumberVal())return ["Ketik sumber lainnya dulu.",F.sumberLain];if(isAdmin()&&!v("pic"))return ["Pilih PIC.",F.pic];if(!v("created"))return ["Isi tanggal masuk.",F.created]}
   if(c.p===2){if(!v("layanan"))return ["Pilih layanan.",F.layanan];if(Array.isArray(paketFor(v("layanan")))&&!v("paket"))return ["Pilih paket untuk layanan "+v("layanan")+".",F.paket]}
   return "";
 }
