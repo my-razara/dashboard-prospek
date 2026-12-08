@@ -2656,7 +2656,7 @@ function render(){
   const dpWait=actv.filter(p=>curStep(p)===0&&!hasDp(p)).sort((a,b)=>String(a.created).localeCompare(String(b.created)));
   const overdue=[];   // tagihan lewat jatuh tempo tidak dimasukkan ke Tugas (fokus follow-up); tetap terlihat di Dashboard Atasan (piutang telat)
   const lqP=lqPending(B).sort((a,b)=>String(a.created).localeCompare(String(b.created)));
-  const updL=B.filter(p=>{const g=progInfo(p);return g&&!g.asked}).sort((a,b)=>progInfo(b).days-progInfo(a).days);
+  const updL=[];   // 'Cek progres' tidak lagi masuk daftar tugas (tetap ada di detail prospek)
   renderToday({ib,due,dpWait,overdue,lqP,B,updL});
   tgLists={fu:due,dp:dpWait,due:overdue};try{bulkCta()}catch(e){}
   const tgN=ib.length+due.length+dpWait.length+overdue.length+updL.length;
@@ -3450,7 +3450,8 @@ $("#lqFrm").addEventListener("submit",async e=>{
   for(const x of groupOf(p)){const np=Object.assign({},x,upd);delete np.status;await persist(np)}
   toast(`${p.nama}: ${lqQ==="Berkualitas"?"berkualitas":"tidak berkualitas"} ✓`);
 });
-function lqPending(list){return list.filter(p=>isAdsSrc(p.sumber)&&!isMember(p)&&!p.kualitas&&String(p.created||"")>=LQ_START&&String(p.created||"")<TODAY&&!has(p,"Spam")&&p.layanan!=="Spam"&&!has(p,"Delete"))}
+const LQ_DAYS=7;   // yang perlu dinilai hanya prospek iklan baru masuk (bukan repeat), maksimal 7 hari terakhir
+function lqPending(list){const lim=addDays(TODAY,-LQ_DAYS);return list.filter(p=>isAdsSrc(p.sumber)&&!isRepeatSrc(p.sumber)&&String(p.created||"").slice(0,10)>=lim&&!isMember(p)&&!p.kualitas&&String(p.created||"")>=LQ_START&&String(p.created||"")<TODAY&&!has(p,"Spam")&&p.layanan!=="Spam"&&!has(p,"Delete"))}
 // budget iklan di Pengaturan
 function budMonths(){const ms=new Set();let d=new Date(2026,10,1);const end=new Date(+TODAY.slice(0,4),+TODAY.slice(5,7),1);while(d<=end){ms.add(iso(d.getTime()).slice(0,7));d=new Date(d.getFullYear(),d.getMonth()+1,1)}(settings.budget||[]).forEach(b=>ms.add(b.m));return [...ms].sort().reverse()}
 function budFill(){const B=settings.budget||[],f=n=>N(n)?N(n).toLocaleString("id-ID"):"";
