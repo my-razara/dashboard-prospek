@@ -3628,7 +3628,7 @@ function rpMetrics(list,f,t){
   const act=list.filter(p=>["prospek","proses"].includes(phase(p)));
   const overdue=act.filter(p=>money(p).gross&&money(p).sisa>0&&p.invDue&&p.invDue<TODAY);
   const wait=act.filter(p=>curStep(p)===0&&!hasDp(p)).sort((a,b)=>String(a.created).localeCompare(String(b.created)));
-  return {leads:leadsIn.length,closing,rate:leadsIn.length?closing/leadsIn.length:0,omzet,uang,piutang:rpPiutang(list,t),fn,wk,src,q,adsN:ads.length,fuq,lay,
+  return {leads:leadsIn.length,recs:list.filter(p=>inR(String(p.created||"").slice(0,10))).length,closing,rate:leadsIn.length?closing/leadsIn.length:0,omzet,uang,piutang:rpPiutang(list,t),fn,wk,src,q,adsN:ads.length,fuq,lay,
     inv:{n:inv.length,v:inv.reduce((a,p)=>a+money(p).tagihan,0)},dp:{n:dpIn.length,v:dpIn.reduce((a,p)=>a+N(p.dp),0)},lu:{n:luIn.length,v:luIn.reduce((a,p)=>a+N(p.lunas),0)},
     overdue:{n:overdue.length,v:overdue.reduce((a,p)=>a+money(p).sisa,0)},wait,waitV:wait.reduce((a,p)=>a+pdOf(p),0),
     deals:dealRecs.slice().sort((a,b)=>rpDeal(a).localeCompare(rpDeal(b)))};
@@ -3656,7 +3656,7 @@ function rpSummary(c,p){
 }
 function rpKpis(c,p){
   return `<div class="kpis">
-  <div class="kpi"><div class="l">Lead masuk</div><div class="v">${c.leads}</div>${rpDelta(c.leads,p.leads)}</div>
+  <div class="kpi"><div class="l">Lead masuk</div><div class="v">${c.leads}</div>${rpDelta(c.leads,p.leads)}${c.recs>c.leads?`<div class="note" style="margin-top:3px">${c.recs} data masuk · lead dihitung per klien (beberapa PT dalam satu grup = 1 lead)</div>`:""}</div>
   <div class="kpi"><div class="l">Closing (deal)</div><div class="v">${c.closing}</div>${rpDelta(c.closing,p.closing)}</div>
   <div class="kpi"><div class="l">Closing rate</div><div class="v">${rpPct(c.closing,c.leads)}</div>${rpDelta(c.rate,p.rate,"rate")}</div>
   <div class="kpi"><div class="l">Omzet (price deal)</div><div class="v">${rpS(c.omzet)}</div>${rpDelta(c.omzet,p.omzet,"rp")}</div>
