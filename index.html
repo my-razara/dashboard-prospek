@@ -3551,6 +3551,9 @@ td{padding:7px 6px;border-bottom:1px solid #eef2f7;font-variant-numeric:tabular-
 td.r,th.r{text-align:right}tr.tot td{font-weight:800;border-bottom:0;border-top:1.5px solid var(--line)}
 .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .p-ok{background:#dcfce7;color:#166534}.p-dp{background:#fef3c7;color:#92400e}.p-bad{background:#fee2e2;color:#991b1b}
+.an{margin:0;padding-left:18px;font-size:13px;color:var(--ink2)}.an li{margin:0 0 6px}
+.acts{display:flex;flex-direction:column;gap:8px}.act{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;break-inside:avoid}.act .no{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}.act.high{border-left:4px solid #ef4444}.act.mid{border-left:4px solid #f59e0b}.act.low{border-left:4px solid #94a3b8}.act .ad{font-size:12.5px;color:var(--ink2);margin-top:3px}
+tr{break-inside:avoid}
 .qbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0 6px;background:#f1f5f9}
 .lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .note{font-size:11.5px;color:var(--ink3);margin-top:6px}.empty{color:var(--ink3);font-size:12.5px;padding:8px 0}
@@ -3622,6 +3625,8 @@ function rpMetrics(list,f,t){
   list.filter(p=>!isMember(p)&&p.created).forEach(p=>{const done=fuDoneMap(p),seq=fuSeq(p,done).seq,act=fuState(p).active;
     seq.forEach(s=>{const d=addDays(p.created,s[1]);if(d<f||d>lim)return;const v=done[s[0]];
       if(v){if(/^\d{4}-\d{2}-\d{2}/.test(v)&&v.slice(0,10)>d)fuq.late++;else fuq.on++}else if(act)fuq.miss++})});
+  // paket terjual
+  const pak={};dealRecs.forEach(p=>{const k=rpPaket(p);pak[k]=pak[k]||{n:0,om:0};pak[k].n++;pak[k].om+=pdOf(p)});
   // layanan
   const lay={};dealRecs.forEach(p=>{const k=p.layanan||"Lainnya";lay[k]=lay[k]||{n:0,om:0};lay[k].n++;lay[k].om+=pdOf(p)});
   // keuangan & daftar
@@ -3629,7 +3634,7 @@ function rpMetrics(list,f,t){
   const act=list.filter(p=>["prospek","proses"].includes(phase(p)));
   const overdue=act.filter(p=>money(p).gross&&money(p).sisa>0&&p.invDue&&p.invDue<TODAY);
   const wait=act.filter(p=>curStep(p)===0&&!hasDp(p)).sort((a,b)=>String(a.created).localeCompare(String(b.created)));
-  return {leads:leadsIn.length,recs:list.filter(p=>inR(String(p.created||"").slice(0,10))).length,closing,rate:leadsIn.length?closing/leadsIn.length:0,omzet,uang,piutang:rpPiutang(list,t),fn,wk,src,q,adsN:ads.length,fuq,lay,
+  return {leads:leadsIn.length,recs:list.filter(p=>inR(String(p.created||"").slice(0,10))).length,closing,rate:leadsIn.length?closing/leadsIn.length:0,omzet,uang,piutang:rpPiutang(list,t),fn,wk,src,q,adsN:ads.length,fuq,lay,pak,leadList:leadsIn.slice().sort((a,b)=>String(a.lead.created).localeCompare(String(b.lead.created))),
     inv:{n:inv.length,v:inv.reduce((a,p)=>a+money(p).tagihan,0)},dp:{n:dpIn.length,v:dpIn.reduce((a,p)=>a+N(p.dp),0)},lu:{n:luIn.length,v:luIn.reduce((a,p)=>a+N(p.lunas),0)},
     overdue:{n:overdue.length,v:overdue.reduce((a,p)=>a+money(p).sisa,0)},wait,waitV:wait.reduce((a,p)=>a+pdOf(p),0),
     deals:dealRecs.slice().sort((a,b)=>rpDeal(a).localeCompare(rpDeal(b)))};
@@ -3675,6 +3680,58 @@ function rpChart(wk){
   return `<div class="card"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Lead dan closing per minggu">${g}</svg><div class="lg"><span><i style="background:#c7d2fe"></i>Lead masuk</span><span><i style="background:#059669"></i>Closing</span></div></div>`;
 }
 const rpLayShort=l=>String(l||"–").replace(/^Pendirian (PT )?/,m=>m.startsWith("Pendirian PT")?"PT ":"Pendirian ").replace("Sewa Virtual Office","Sewa VO");
+const rpPaket=x=>[x.paket,x.paketVo].filter(Boolean).join(" · ")||"–";
+function rpStage(g){const a=g.all,l=g.lead,serah=a.some(x=>has(x,"Serah Terima")),deal=serah||a.some(x=>hasDp(x)||N(x.lunas)>0),lun=deal&&!serah&&a.every(x=>{const m=money(x);return m.gross&&m.sisa<=0});
+  if(serah)return ["Serah terima","ok"];if(lun)return ["Lunas","ok"];if(deal)return ["Deal (DP masuk)","ok"];
+  if(has(l,"Spam")||l.layanan==="Spam"||l.kualitas==="Tidak Berkualitas")return ["Spam / tidak berkualitas","bad"];
+  if(phase(l)==="lose")return ["Lose","bad"];
+  if(a.some(x=>curStep(x)>=0||has(x,"Klien")))return ["Waiting DP","dp"];
+  if(a.some(x=>Object.keys(fuDoneMap(x)).length>0))return ["Follow-up","dp"];return ["Belum di-FU","bad"]}
+function rpLeadTable(c){
+  if(!c.leadList.length)return `<p class="note">Tidak ada lead masuk di periode ini.</p>`;
+  const cnt={};c.leadList.forEach(g=>{const k=rpStage(g)[0];cnt[k]=(cnt[k]||0)+1});
+  const sm=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)} <b>${v}</b>`).join(" · ");
+  return `<div class="note" style="margin:0 0 8px">${c.leadList.length} lead · ${sm}</div><div class="tw"><table><thead><tr><th>Masuk</th><th>Klien / PT</th><th>Sumber</th><th>Layanan</th><th>Paket</th><th>Status</th><th class="r">Nilai</th></tr></thead><tbody>${c.leadList.map(g=>{const l=g.lead,st=rpStage(g),v=g.all.reduce((a,x)=>a+pdOf(x),0);
+    return `<tr><td>${rpFd(String(l.created).slice(0,10))}</td><td>${esc(l.perusahaan||l.nama||"–")}</td><td>${esc(l.sumber||"–")}</td><td>${esc(rpLayShort(l.layanan))}</td><td>${esc(rpPaket(l))}</td><td><span class="pill p-${st[1]}">${esc(st[0])}</span></td><td class="r">${v?rpS(v):"–"}</td></tr>`}).join("")}</tbody></table></div>`}
+function rpInsights(c,p,pic){
+  const A=[],S=[],nm=x=>esc(x.perusahaan||x.nama||"–"),pct=(a,b)=>b?Math.round(a/b*100):0;
+  const ch=(a,b)=>b?Math.round((a-b)/b*100):null;
+  // analisa
+  const oc=ch(c.omzet,p.omzet);
+  A.push(c.closing?`Omzet <b>${rpS(c.omzet)}</b>${oc===null?"":oc>0?` (naik ${oc}% dari periode lalu)`:oc<0?` (turun ${-oc}% dari periode lalu)`:" (sama dengan periode lalu)"} dari <b>${c.closing} closing</b>. Closing rate <b>${rpPct(c.closing,c.leads)}</b>${p.leads?` (periode lalu ${rpPct(p.closing,p.leads)})`:""}.`:`Belum ada closing dari <b>${c.leads} lead</b> yang masuk di periode ini.`);
+  if(c.fn.lead>=5){const st=[["follow-up",c.fn.fu],["waiting DP",c.fn.wdp],["deal",c.fn.deal]];let prev=c.fn.lead,worst=null;st.forEach(([k,v])=>{const d=prev?(prev-v)/prev:0;if(!worst||d>worst.d)worst={k,d,from:prev,to:v};prev=v});
+    A.push(`Dari ${c.fn.lead} lead: ${c.fn.fu} di-follow-up (${pct(c.fn.fu,c.fn.lead)}%), ${c.fn.wdp} sampai waiting DP (${pct(c.fn.wdp,c.fn.lead)}%), ${c.fn.deal} deal (${pct(c.fn.deal,c.fn.lead)}%). Penurunan terbesar ada di tahap <b>${worst.k}</b> (${worst.from} → ${worst.to}).`)}
+  const srcs=Object.entries(c.src).filter(([k,v])=>v.lead>=3);
+  if(srcs.length>1){const o=srcs.slice().sort((a,b)=>b[1].cl.size/b[1].lead-a[1].cl.size/a[1].lead),b=o[0],w=o[o.length-1];
+    if(b[0]!==w[0])A.push(`Sumber paling efektif: <b>${esc(b[0])}</b> (closing rate ${rpPct(b[1].cl.size,b[1].lead)} dari ${b[1].lead} lead). Paling lemah: <b>${esc(w[0])}</b> (${rpPct(w[1].cl.size,w[1].lead)} dari ${w[1].lead} lead).`)}
+  if(c.adsN>=3)A.push(`Dari ${c.adsN} lead iklan, <b>${pct(c.q.ok,c.adsN)}%</b> berkualitas, ${pct(c.q.no,c.adsN)}% tidak, ${pct(c.q.na,c.adsN)}% belum dinilai.`);
+  const fT=c.fuq.on+c.fuq.late+c.fuq.miss;if(fT)A.push(`Follow-up terjadwal: ${pct(c.fuq.on,fT)}% tepat waktu, ${pct(c.fuq.late,fT)}% terlambat, ${pct(c.fuq.miss,fT)}% terlewat.`);
+  const tp=Object.entries(c.pak).filter(([k])=>k!=="–").sort((a,b)=>b[1].n-a[1].n)[0];
+  if(tp)A.push(`Paket terlaris: <b>${esc(tp[0])}</b> (${tp[1].n} closing, ${rpS(tp[1].om)}).`);
+  const tl=Object.entries(c.lay).sort((a,b)=>b[1].om-a[1].om)[0];if(tl&&c.omzet)A.push(`Layanan penyumbang omzet terbesar: <b>${esc(tl[0])}</b> (${pct(tl[1].om,c.omzet)}% dari omzet).`);
+  // saran
+  const old=c.wait.filter(x=>-dd(String(x.created).slice(0,10))>=7);
+  if(c.wait.length)S.push({h:old.length?"high":"mid",t:`Tutup ${c.wait.length} prospek Waiting DP${c.waitV?` (potensi ${rpS(c.waitV)})`:""}`,a:`${old.length?`${old.length} di antaranya sudah ≥7 hari. `:""}Hubungi hari ini ${c.wait.slice(0,3).map(nm).join(", ")}${c.wait.length>3?" dan lainnya":""}: tanya kendala, tawarkan DP bertahap atau batas waktu harga. Target: minimal ${Math.max(1,Math.ceil(c.wait.length*.3))} masuk DP minggu ini.`});
+  const nof=c.leadList.filter(g=>rpStage(g)[0]==="Belum di-FU");
+  if(nof.length)S.push({h:"high",t:`${nof.length} lead belum pernah di-follow-up`,a:`Chat ulang dalam 1 jam setelah lead masuk (${nof.slice(0,3).map(g=>esc(g.lead.perusahaan||g.lead.nama||"–")).join(", ")}${nof.length>3?", dll":""}). Lead yang dibalas cepat jauh lebih mungkin lanjut ke penawaran.`});
+  if(fT&&c.fuq.miss+c.fuq.late>=Math.max(2,fT*.2))S.push({h:"high",t:"Perbaiki disiplin follow-up",a:`${c.fuq.miss} FU terlewat dan ${c.fuq.late} terlambat. Kerjakan tab "Hari ini" tiap pagi sebelum hal lain, dan tandai "Sudah" di hari jadwalnya supaya jadwal berikutnya tidak bergeser.`});
+  if(c.fn.lead>=5&&c.fn.fu&&c.fn.wdp/c.fn.fu<.4)S.push({h:"mid",t:"Banyak lead berhenti sebelum Waiting DP",a:"Setelah FU pertama, kirim penawaran jelas (harga, paket, lama proses, syarat dokumen) dalam satu pesan, lalu tanyakan kapan klien siap bayar DP."});
+  if(srcs.length>1){const o=srcs.slice().sort((a,b)=>b[1].cl.size/b[1].lead-a[1].cl.size/a[1].lead),b=o[0],w=o[o.length-1];if(b[0]!==w[0]&&w[1].lead>=5&&!w[1].cl.size)S.push({h:"mid",t:`Evaluasi sumber ${esc(w[0])}`,a:`${w[1].lead} lead tapi belum ada closing. Cek kualitas lead dan materi iklan; kalau tetap nihil, pindahkan sebagian budget ke ${esc(b[0])} yang closing ratenya ${rpPct(b[1].cl.size,b[1].lead)}.`})}
+  if(c.adsN>=5&&c.q.no/c.adsN>=.4){const why=Object.entries(c.q.why).sort((a,b)=>b[1]-a[1])[0];S.push({h:"mid",t:"Tingkatkan kualitas lead iklan",a:`${pct(c.q.no,c.adsN)}% lead iklan tidak berkualitas${why?` (terbanyak: ${esc(why[0])})`:""}. Tambahkan kata kunci negatif, perjelas harga dan layanan di copy iklan, dan ajukan pertanyaan penyaring di chat pertama.`})}
+  if(c.q.na>0)S.push({h:"low",t:`Nilai ${c.q.na} lead iklan yang belum dinilai`,a:'Isi kualitas lead (Berkualitas / Tidak) di Tugas supaya laporan iklan akurat dan evaluasi budget tidak meleset.'});
+  if(c.overdue.n)S.push({h:"high",t:`Tagih ${c.overdue.n} invoice lewat jatuh tempo (${rpS(c.overdue.v)})`,a:"Kirim pengingat sopan hari ini, sertakan nomor invoice dan rekening, lalu catat tanggal janji bayar. Ulangi dalam 2 hari kalau belum ada kabar."});
+  else if(c.piutang>0&&p.piutang&&c.piutang>p.piutang)S.push({h:"low",t:"Piutang naik",a:`Piutang ${rpS(c.piutang)} (periode lalu ${rpS(p.piutang)}). Ingatkan klien yang DP-nya sudah masuk untuk melunasi sesuai jadwal.`});
+  if(p.leads&&c.leads&&c.rate<p.rate*.85&&c.leads>=5)S.push({h:"mid",t:"Closing rate turun",a:`Dari ${rpPct(p.closing,p.leads)} jadi ${rpPct(c.closing,c.leads)}. Tinjau 3 lead terakhir yang gagal: di tahap mana klien berhenti membalas, lalu sesuaikan skrip dan penawaran.`});
+  if(tp&&c.closing>=3&&tp[1].n/c.closing>=.6)S.push({h:"low",t:`Tawarkan upsell dari paket ${esc(tp[0])}`,a:`${pct(tp[1].n,c.closing)}% closing ada di paket ini. Tawarkan paket lebih tinggi atau layanan tambahan di penawaran berikutnya untuk menaikkan nilai deal.`});
+  if(!S.length)S.push({h:"low",t:"Pertahankan ritme",a:"Tidak ada masalah menonjol di periode ini. Jaga follow-up tepat waktu dan terus catat kualitas lead."});
+  const ord={high:0,mid:1,low:2};S.sort((a,b)=>ord[a.h]-ord[b.h]);
+  return {A,S};
+}
+function rpInsightHtml(c,p,n1){
+  const I=rpInsights(c,p),lb={high:"Prioritas tinggi",mid:"Prioritas sedang",low:"Catatan"};
+  return `<h2><span class="n">${n1}</span>Analisa laporan</h2><ul class="an">${I.A.map(x=>`<li>${x}</li>`).join("")}</ul>
+  <h2><span class="n">${n1+1}</span>Saran &amp; tindakan agar deal meningkat</h2><div class="acts">${I.S.map((x,i)=>`<div class="act ${x.h}"><div class="no">${i+1}</div><div><b>${x.t}</b> <span class="pill ${x.h==="high"?"p-bad":x.h==="mid"?"p-dp":"p-ok"}">${lb[x.h]}</span><div class="ad">${x.a}</div></div></div>`).join("")}</div>
+  <div class="note">Analisa dibuat otomatis dari data aplikasi; pakai sebagai bahan diskusi, bukan penilaian mutlak.</div>`}
 function rpPicPages(name,c,p,R,notes,showPeriod){
   const head=`<div class="hd"><div><h1>Laporan Kinerja PIC</h1><div class="sub">Monitoring Prospek &amp; Pengerjaan · Vorent Office Indonesia · Izinin · Echoffice</div></div><div class="meta"><b>${esc(name)}</b>Periode ${esc(rpRangeLabel(R.f,R.t))}<br>Dibanding ${esc(rpRangeLabel(R.pf,R.pt))}<br>Dibuat ${esc(new Date().toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}))}</div></div>`;
   const ft=`<div class="ft"><span>Laporan Kinerja PIC · ${esc(name)} · ${esc(rpRangeLabel(R.f,R.t))}</span><span>Dibuat otomatis dari aplikasi Monitoring Prospek</span></div>`;
@@ -3702,8 +3759,9 @@ function rpPicPages(name,c,p,R,notes,showPeriod){
       <div class="lg"><span><i style="background:#4f46e5"></i>Tepat waktu ${c.fuq.on} (${rpPct(c.fuq.on,fT)})</span><span><i style="background:#f59e0b"></i>Terlambat ${c.fuq.late} (${rpPct(c.fuq.late,fT)})</span><span><i style="background:#ef4444"></i>Terlewat ${c.fuq.miss} (${rpPct(c.fuq.miss,fT)})</span></div>
       <div class="note">Tepat waktu = ditandai "Sudah" di hari jadwalnya. Terlewat = belum dikerjakan sampai akhir periode.</div></div>
   </div>
-  <h2><span class="n">5</span>Layanan terjual</h2>
+  <h2><span class="n">5</span>Layanan &amp; paket terjual</h2>
   ${layRows.length?`<div class="tw"><table><thead><tr><th>Layanan</th><th class="r">Closing</th><th class="r">Omzet</th><th class="r">Porsi</th></tr></thead><tbody>${layRows.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${v.n}</td><td class="r">${rpS(v.om)}</td><td class="r">${rpPct(v.om,c.omzet)}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td class="r">${c.deals.length}</td><td class="r">${rpS(c.omzet)}</td><td class="r">100%</td></tr></tbody></table></div>`:`<div class="empty">Belum ada closing di periode ini.</div>`}
+  ${Object.keys(c.pak).length?`<div class="tw" style="margin-top:10px"><table><thead><tr><th>Paket</th><th class="r">Closing</th><th class="r">Omzet</th><th class="r">Porsi</th></tr></thead><tbody>${Object.entries(c.pak).sort((a,b)=>b[1].n-a[1].n||b[1].om-a[1].om).map(([k,v])=>`<tr><td>${esc(k==="–"?"(paket belum diisi)":k)}</td><td class="r">${v.n}</td><td class="r">${rpS(v.om)}</td><td class="r">${rpPct(v.om,c.omzet)}</td></tr>`).join("")}</tbody></table></div>`:""}
   <h2><span class="n">6</span>Keuangan</h2>
   <div class="two">
     <table><tbody><tr><td>Invoice terbit</td><td class="r">${c.inv.n} · ${rpS(c.inv.v)}</td></tr><tr><td>DP masuk</td><td class="r">${c.dp.n} · ${rpS(c.dp.v)}</td></tr><tr><td>Pelunasan masuk</td><td class="r">${c.lu.n} · ${rpS(c.lu.v)}</td></tr><tr class="tot"><td>Total uang masuk</td><td class="r">${rpS(c.uang)}</td></tr></tbody></table>
@@ -3712,14 +3770,16 @@ function rpPicPages(name,c,p,R,notes,showPeriod){
   <div class="note">Tagihan lewat jatuh tempo &amp; Waiting DP = posisi per hari laporan dibuat.</div>${ft}</section>`;
   const st=x=>{const m=money(x);if(m.gross&&m.sisa<=0)return `<span class="pill p-ok">Lunas</span>`;if(x.invDue&&x.invDue<TODAY)return `<span class="pill p-bad">Lewat jatuh tempo</span>`;return `<span class="pill p-dp">DP ${m.net?Math.round(N(x.dp)/m.net*100):0}%</span>`};
   const W=c.wait.slice(0,15);
-  const memo=(notes.k||notes.r)?`<h2><span class="n">9</span>Catatan PIC</h2><div class="memo">${notes.k?`<h4>Kendala</h4><p>${esc(notes.k)}</p>`:""}${notes.r?`<h4>Rencana periode depan</h4><p style="margin:0">${esc(notes.r)}</p>`:""}</div>`:"";
+  const memo=(notes.k||notes.r)?`<h2><span class="n">12</span>Catatan PIC</h2><div class="memo">${notes.k?`<h4>Kendala</h4><p>${esc(notes.k)}</p>`:""}${notes.r?`<h4>Rencana periode depan</h4><p style="margin:0">${esc(notes.r)}</p>`:""}</div>`:"";
   const page3=`<section class="page">
   <h2 style="margin-top:0"><span class="n">7</span>Daftar klien closing</h2>
-  ${c.deals.length?`<div class="tw"><table><thead><tr><th>Tgl DP</th><th>Klien / PT</th><th>Layanan</th><th class="r">Nilai</th><th>Status bayar</th></tr></thead><tbody>${c.deals.map(x=>`<tr><td>${rpFd(rpDeal(x))}</td><td>${esc(x.perusahaan||x.nama)}</td><td>${esc(rpLayShort(x.layanan))}</td><td class="r">${rpS(pdOf(x))}</td><td>${st(x)}</td></tr>`).join("")}<tr class="tot"><td colspan="3">Total ${c.closing} closing</td><td class="r">${rpS(c.omzet)}</td><td></td></tr></tbody></table></div>`:`<div class="empty">Belum ada closing di periode ini.</div>`}
+  ${c.deals.length?`<div class="tw"><table><thead><tr><th>Tgl DP</th><th>Klien / PT</th><th>Layanan</th><th>Paket</th><th class="r">Nilai</th><th>Status bayar</th></tr></thead><tbody>${c.deals.map(x=>`<tr><td>${rpFd(rpDeal(x))}</td><td>${esc(x.perusahaan||x.nama)}</td><td>${esc(rpLayShort(x.layanan))}</td><td>${esc(rpPaket(x))}</td><td class="r">${rpS(pdOf(x))}</td><td>${st(x)}</td></tr>`).join("")}<tr class="tot"><td colspan="4">Total ${c.closing} closing</td><td class="r">${rpS(c.omzet)}</td><td></td></tr></tbody></table></div>`:`<div class="empty">Belum ada closing di periode ini.</div>`}
   <h2><span class="n">8</span>Prospek panas (Waiting DP)</h2>
-  ${W.length?`<div class="tw"><table><thead><tr><th>Masuk</th><th>Klien / PT</th><th>Layanan</th><th class="r">Nilai</th><th class="r">Umur</th></tr></thead><tbody>${W.map(x=>`<tr><td>${rpFd(x.created)}</td><td>${esc(x.perusahaan||x.nama)}</td><td>${esc(rpLayShort(x.layanan))}</td><td class="r">${pdOf(x)?rpS(pdOf(x)):"–"}</td><td class="r">${Math.max(0,-dd(String(x.created).slice(0,10)))} hari</td></tr>`).join("")}<tr class="tot"><td colspan="3">Total ${c.wait.length} prospek${c.wait.length>W.length?` (${c.wait.length-W.length} lainnya tidak ditampilkan)`:""}</td><td class="r">${rpS(c.waitV)}</td><td></td></tr></tbody></table></div>`:`<div class="empty">Tidak ada prospek yang menunggu DP.</div>`}
-  ${memo}${ft}</section>`;
-  return page1+page2+page3;
+  ${W.length?`<div class="tw"><table><thead><tr><th>Masuk</th><th>Klien / PT</th><th>Layanan</th><th>Paket</th><th class="r">Nilai</th><th class="r">Umur</th></tr></thead><tbody>${W.map(x=>`<tr><td>${rpFd(x.created)}</td><td>${esc(x.perusahaan||x.nama)}</td><td>${esc(rpLayShort(x.layanan))}</td><td>${esc(rpPaket(x))}</td><td class="r">${pdOf(x)?rpS(pdOf(x)):"–"}</td><td class="r">${Math.max(0,-dd(String(x.created).slice(0,10)))} hari</td></tr>`).join("")}<tr class="tot"><td colspan="3">Total ${c.wait.length} prospek${c.wait.length>W.length?` (${c.wait.length-W.length} lainnya tidak ditampilkan)`:""}</td><td class="r">${rpS(c.waitV)}</td><td></td></tr></tbody></table></div>`:`<div class="empty">Tidak ada prospek yang menunggu DP.</div>`}
+  ${ft}</section>`;
+  const page4=`<section class="page"><h2 style="margin-top:0"><span class="n">9</span>Rincian lead masuk</h2>${rpLeadTable(c)}${ft}</section>`;
+  const page5=`<section class="page">${rpInsightHtml(c,p,10).replace('<h2>','<h2 style="margin-top:0">')}${memo}${ft}</section>`;
+  return page1+page2+page3+page4+page5;
 }
 function rpTeamPage(rows,T,TP,R,notes){
   const sorted=rows.slice().sort((a,b)=>b.c.omzet-a.c.omzet);
@@ -3730,7 +3790,8 @@ function rpTeamPage(rows,T,TP,R,notes){
   <div class="tw"><table><thead><tr><th>#</th><th>PIC</th><th class="r">Lead</th><th class="r">Closing</th><th class="r">Closing rate</th><th class="r">Omzet</th><th class="r">Uang masuk</th><th class="r">Piutang</th><th class="r">FU tepat waktu</th></tr></thead><tbody>
   ${sorted.map((x,i)=>`<tr><td>${i+1}</td><td><b>${esc(x.name)}</b></td><td class="r">${x.c.leads}</td><td class="r">${x.c.closing}</td><td class="r">${rpPct(x.c.closing,x.c.leads)}</td><td class="r">${rpS(x.c.omzet)}</td><td class="r">${rpS(x.c.uang)}</td><td class="r">${rpS(x.c.piutang)}</td><td class="r">${rpPct(x.c.fuq.on,fT(x.c))}</td></tr>`).join("")}
   <tr class="tot"><td></td><td>Total</td><td class="r">${T.leads}</td><td class="r">${T.closing}</td><td class="r">${rpPct(T.closing,T.leads)}</td><td class="r">${rpS(T.omzet)}</td><td class="r">${rpS(T.uang)}</td><td class="r">${rpS(T.piutang)}</td><td class="r">${rpPct(T.fuq.on,fT(T))}</td></tr></tbody></table></div>
-  ${(notes.k||notes.r)?`<h2><span class="n">3</span>Catatan</h2><div class="memo">${notes.k?`<h4>Kendala</h4><p>${esc(notes.k)}</p>`:""}${notes.r?`<h4>Rencana periode depan</h4><p style="margin:0">${esc(notes.r)}</p>`:""}</div>`:""}
+  ${rpInsightHtml(T,TP,3)}
+  ${(notes.k||notes.r)?`<h2><span class="n">5</span>Catatan</h2><div class="memo">${notes.k?`<h4>Kendala</h4><p>${esc(notes.k)}</p>`:""}${notes.r?`<h4>Rencana periode depan</h4><p style="margin:0">${esc(notes.r)}</p>`:""}</div>`:""}
   <div class="note" style="margin-top:14px">Halaman berikutnya: laporan rinci per PIC.</div>
   <div class="ft"><span>Laporan Kinerja Tim · ${esc(rpRangeLabel(R.f,R.t))}</span><span>Dibuat otomatis dari aplikasi Monitoring Prospek</span></div></section>`;
 }
