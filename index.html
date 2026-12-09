@@ -2000,7 +2000,7 @@ function weekOf0(s){
   return "W"+(Math.floor((day+first-1)/7)+1);
 }
 function rawTags(p){
-  if(Array.isArray(p.statuses))return p.statuses;
+  if(Array.isArray(p.statuses)){if(isRepeatSrc(p.sumber)&&(p.statuses.includes("Prospek Baru")||p.statuses.includes("Prospek Lama")))return p.statuses.filter(x=>x!=="Prospek Baru"&&x!=="Prospek Lama"&&x!=="Repeat").concat("Repeat");return p.statuses}
   if(p.status==="Deal")return ["Klien"];
   if(p.status==="Batal")return ["Lose"];
   return [];
@@ -2008,9 +2008,9 @@ function rawTags(p){
 // hasil tags() disimpan per data (dihitung ulang otomatis kalau tanggal masuk / status berubah) → daftar besar tetap ringan
 const _tg=new WeakMap();
 function tgC(p){const st=p.statuses,c=_tg.get(p);
-  if(c&&c.st===st&&c.n===(st?st.length:-1)&&c.cr===p.created&&c.s===p.status&&c.dp===p.dp&&c.td===p.tglDp)return c;
+  if(c&&c.st===st&&c.n===(st?st.length:-1)&&c.cr===p.created&&c.sm===p.sumber&&c.s===p.status&&c.dp===p.dp&&c.td===p.tglDp)return c;
   const w=weekOf(p.created);const t=rawTags(p).filter(x=>!WEEKS.includes(x));const r=w?[w].concat(t):t;
-  const o={st,n:st?st.length:-1,cr:p.created,s:p.status,dp:p.dp,td:p.tglDp,t:r,set:new Set(r)};_tg.set(p,o);return o}
+  const o={st,n:st?st.length:-1,cr:p.created,sm:p.sumber,s:p.status,dp:p.dp,td:p.tglDp,t:r,set:new Set(r)};_tg.set(p,o);return o}
 function tags(p){return tgC(p).t}
 const has=(p,t)=>tgC(p).set.has(t);
 // data yang sudah ada nominal / tanggal DP tapi status Waiting DP belum dicentang tetap dihitung di Waiting DP
@@ -2809,6 +2809,8 @@ function setSumberField(v){
 }
 F.sumber.addEventListener("change",()=>{if(isOtherSrc())setTimeout(()=>F.sumberLain.focus(),0)});
 F.sumber.addEventListener("change",updBrand);
+F.sumber.addEventListener("change",()=>{if(typeof syncRepeatChip==="function"){const r=syncRepeatChip();if(!r&&!editingId&&!newOldTouched&&typeof autoNewOld==="function")autoNewOld()}});
+F.sumberLain.addEventListener("input",()=>{if(typeof syncRepeatChip==="function")syncRepeatChip()});
 F.sumber.addEventListener("change",()=>lqVis());
 // PIC memilih sumber sendiri -> saran Repeat otomatis tidak menimpa pilihannya
 let sumberTouched=false,repAuto=null;
@@ -3078,8 +3080,8 @@ function paintDup(){
   const rs=repeatSrc((cur&&!isRepeatSrc(cur)&&brandOfSumber(cur))||histBrand);
   let repTxt="";
   if(!editingId){
-    if(paidHist&&rs&&!sumberTouched&&!isRepeatSrc(sumberVal())){repAuto=sumberVal();setSumberField(rs)}
-    else if(!paidHist&&repAuto!==null&&!sumberTouched){setSumberField(repAuto);repAuto=null}
+    if(paidHist&&rs&&!sumberTouched&&!isRepeatSrc(sumberVal())){repAuto=sumberVal();setSumberField(rs);syncRepeatChip()}
+    else if(!paidHist&&repAuto!==null&&!sumberTouched){setSumberField(repAuto);repAuto=null;syncRepeatChip()}
     if(paidHist)repTxt=!rs?`<small>Klien ini pernah closing. Tambahkan sumber "repeat" di Pengaturan supaya bisa dipilih.</small>`:isRepeatSrc(sumberVal())?`<small><b>Pernah closing → sumber otomatis ${esc(sumberVal())}.</b> Ganti kalau perlu.</small>`:`<small>Klien ini pernah closing, biasanya sumbernya repeat.</small><button type="button" class="btn sm mkrep" data-mkrep="${esc(rs)}">Jadikan ${esc(rs)}</button>`;
     else if(rows.length)repTxt=`<small>Belum pernah closing, jadi sumber tetap sesuai asal lead (mis. iklan).</small>`;
   }
@@ -3095,9 +3097,15 @@ function dupRemoteCheck(){
   if(key===dupKey||isAdmin()||!API||!token||!navigator.onLine)return;
   dupT=setTimeout(async()=>{const c=dupCtx();try{const r=await call("checkWa",{wa:key,id:c.id,grup:c.grup});if(waKey($("#frm").elements.wa.value)!==key)return;dupKey=key;dupRemote=Array.isArray(r)?r:[];paintDup()}catch(e){}},500);
 }
+let repChipAuto=false;
+function syncRepeatChip(){
+  const chip=document.querySelector('#statusChips input[name="stat"][value="Repeat"]');if(!chip)return false;
+  if(isRepeatSrc(sumberVal())){NEWOLD.forEach(v=>{const c=document.querySelector('#statusChips input[name="stat"][value="'+v+'"]');if(c)c.checked=false});if(!chip.checked)repChipAuto=true;chip.checked=true;updSaveLabel();return true}
+  if(repChipAuto){chip.checked=false;repChipAuto=false}return false}
 function autoNewOld(){
   const hit=findReturning();
   paintDup();dupRemoteCheck();
+  if(syncRepeatChip())return;
   if(editingId||newOldTouched)return;
   setNewOld(hit?"Prospek Lama":"Prospek Baru");
 }

@@ -287,6 +287,10 @@ function batch(token, ops) {
         }
         // data baru berlabel "Prospek Baru" tapi nomor WA-nya sudah pernah tercatat -> jadi "Prospek Lama"
         let stOut = null;
+        // sumber repeat (mis. Corepeat, Vorepeat) -> status otomatis "Repeat", bukan Prospek Baru/Lama
+        if (Array.isArray(o.statuses) && /repeat/i.test(String(o.sumber || '')) && (o.statuses.indexOf('Prospek Baru') >= 0 || o.statuses.indexOf('Prospek Lama') >= 0)) {
+          o.statuses = o.statuses.filter(x => x !== 'Prospek Baru' && x !== 'Prospek Lama' && x !== 'Repeat').concat('Repeat'); stOut = o.statuses;
+        }
         if (!hit && !(o.grup && o.grup !== o.id) && Array.isArray(o.statuses) && o.statuses.indexOf('Prospek Baru') >= 0 && waKey_(o.wa)) {
           if (!waSet) waSet = waSet_(sh);
           if (waSet[waKey_(o.wa)]) { o.statuses = o.statuses.map(x => x === 'Prospek Baru' ? 'Prospek Lama' : x); stOut = o.statuses; }
