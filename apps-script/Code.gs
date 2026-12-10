@@ -740,7 +740,7 @@ function toRow_(o, ex) {
   if (st.indexOf('Lunas') >= 0 && mo.gross && mo.sisa > 0) {
     const tz = Session.getScriptTimeZone(), t = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
     o = Object.assign({}, o, { lunas: (Number(o.lunas) || 0) + mo.sisa, tglLunas: o.tglLunas ? adsIso_(o.tglLunas, tz) || t : t });
-    if (!String(o.invNo || '').trim() || !o.invDate || o.invDate < o.tglLunas) o.invDate = o.tglLunas;
+    if (!String(o.invNo || '').trim() || !o.invDate) o.invDate = o.tglLunas; // nomor sudah terbit: tanggal invoice tidak dipindah
     mo = money_(o);
   }
   const x = Object.assign({}, o, mo.items ? { invItems: mo.items } : {}, {
