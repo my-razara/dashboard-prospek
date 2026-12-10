@@ -3142,11 +3142,11 @@ function invCalc(p){
   let its=parseItems(p).filter(x=>N(x.h)||x.d);if(!its.some(x=>N(x.h))&&m.gross)its=[{d:(its[0]&&its[0].d)||layananDesc(p.layanan,p.paket)||"Layanan",q:1,h:m.gross}];
   const sub=m.gross,disk=N(p.diskon),pph=N(p.pph),dp=N(p.dp),lun=N(p.lunas),ppn=m.ppn,total=m.tagihan,paid=dp+lun,sisa=Math.max(0,m.sisa);
   // rekening yang dipilih; penerbit invoice = atas nama rekening pertama (mis. CV. Mitra Konsultasi)
-  const pick=rekOf(p),all=allRekening(),bk=pick.length?all.filter(x=>pick.includes(x.key)):banksOf(b);
+  const pick=rekOf(p).map(x=>String(x).replace(/\D/g,"")||x),all=allRekening();let bk=pick.length?all.filter(x=>pick.includes(x.key)):[];if(!bk.length)bk=banksOf(b); // rekening tersimpan sudah dihapus dari pengaturan -> pakai rekening brand
   const issuer=(bk[0]&&bk[0].an)||b.legal||b.brand;
   // logo: pilihan di invoice; otomatis = logo brand invoice (Sewa Virtual Office tanpa logo)
   const L=logoOf(p),lb=L&&L!=="__none"?invProfile(L):null;
-  const logo=L==="__none"?"":lb?(lb.logo||""):(p.layanan!=="Sewa Virtual Office"?b.logo:"");
+  const logo=L==="__none"?"":lb&&lb.logo?lb.logo:(p.layanan!=="Sewa Virtual Office"?b.logo:"");
   const warna=(lb&&lb.warna)||b.warna||"#14213D";
   return {b,its,sub,disk,pph,dp,lun,ppn,total,paid,sisa,bk,issuer,logo,warna};
 }
