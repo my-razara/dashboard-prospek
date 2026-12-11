@@ -1957,6 +1957,11 @@ const BADAN=["PT Perorangan","CV","PT PMDN","PT PMA","Firma","Yayasan","Perkumpu
 const KAT={Pendirian:BADAN.map(b=>"Pendirian "+b),Perubahan:BADAN.map(b=>"Perubahan "+b),
   Lainnya:["Sewa Virtual Office","Konsultan Pajak/Keuangan","Laporan RUPS Tahunan","NPWP","NIB","PKP","Rekening Bank","Spam","Lainnya"]};
 const LAYANAN=[...KAT.Pendirian,...KAT.Perubahan,...KAT.Lainnya];
+// pengelompokan: nilai yang tidak ada di daftar resmi (pengaturan) dihitung sebagai "Other"
+const OTHER_L="Other";
+const grpOf=(kind,v)=>{v=String(v||"").trim();if(!v)return "";
+  const L=kind==="sumber"?(settings.sumber||[]).map(x=>x.n):kind==="kota"?(settings.kota||[]):kind==="layanan"?LAYANAN:null;
+  if(!L||!L.length)return v;return L.some(x=>String(x).toLowerCase()===v.toLowerCase())?v:OTHER_L};
 const katOf=l=>Object.keys(KAT).find(k=>KAT[k].includes(l))||"Lainnya";
 // kode paket lama yang sudah diganti namanya
 const PAKET_ALIAS={CTL:"CVL",CTV:"CVV"};
@@ -2668,7 +2673,7 @@ function render(){
   let noPk=0;
   const g={};B.forEach(p=>{let k;
     if(groupBy==="paket"){const pk=String(PAKET_ALIAS[p.paket]||p.paket||"").trim();if(!pk||p.layanan==="Spam"){noPk++;return}k=pkFam(pk)?pk+" · "+pkFam(pk):pk}
-    else k=groupBy==="brand"?brandOf(p):(p[groupBy]||"–");
+    else k=groupBy==="brand"?brandOf(p):(grpOf(groupBy,p[groupBy])||"–");
     g[k]=g[k]||{n:0,c:0,l:0};g[k].n++;if(isClient(p))g[k].c++;if(phase(p)==="lose")g[k].l++});
   const rows=Object.entries(g).sort((a,b)=>b[1].n-a[1].n),mx=Math.max(1,...rows.map(r=>r[1].n));
   $("#hbars").innerHTML=rows.length?rows.map(([k,v])=>`<div class="hb"><span class="k" title="${esc(k)}">${esc(k)}</span><div class="t"><i style="width:${v.n/mx*100}%"></i><i class="d" style="width:${v.c/mx*100}%"></i></div><span class="r num">${v.n} · ${v.c+v.l?Math.round(v.c/(v.c+v.l)*100)+"%":"–"}</span></div>`).join("")+(groupBy==="paket"&&noPk?`<div class="hb-note">${noPk} data tanpa paket (mis. NIB, NPWP, Spam) tidak ditampilkan.</div>`:""):`<div class="empty">${groupBy==="paket"&&noPk?"Belum ada data yang memakai paket.":"Data muncul setelah ada prospek."}</div>`;
@@ -3623,8 +3628,8 @@ function rpMetrics(list,f,t){
   dealRecs.forEach(p=>wkOf(rpDeal(p)).cl.add(leadKey(p)));
   // sumber
   const src={};const S=k=>src[k]=src[k]||{lead:0,cl:new Set(),om:0};
-  leadsIn.forEach(g=>S(g.lead.sumber||"(tanpa sumber)").lead++);
-  dealRecs.forEach(p=>{const s=S(p.sumber||"(tanpa sumber)");s.cl.add(leadKey(p));s.om+=pdOf(p)});
+  leadsIn.forEach(g=>S(grpOf("sumber",g.lead.sumber)||"(tanpa sumber)").lead++);
+  dealRecs.forEach(p=>{const s=S(grpOf("sumber",p.sumber)||"(tanpa sumber)");s.cl.add(leadKey(p));s.om+=pdOf(p)});
   // kualitas lead iklan
   const ads=leadsIn.filter(g=>isAdsSrc(g.lead.sumber)),q={ok:0,no:0,na:0,why:{}};
   ads.forEach(g=>{const l=g.lead,spam=has(l,"Spam")||l.layanan==="Spam",k=l.kualitas||(spam?"Tidak Berkualitas":"");if(k==="Berkualitas")q.ok++;else if(k==="Tidak Berkualitas"){q.no++;const w=(l.alasanQ||(spam?"Chat spam":"")).trim();if(w)q.why[w]=(q.why[w]||0)+1}else q.na++});
@@ -3636,7 +3641,7 @@ function rpMetrics(list,f,t){
   // paket terjual
   const pak={};dealRecs.forEach(p=>{const k=rpPaket(p);pak[k]=pak[k]||{n:0,om:0};pak[k].n++;pak[k].om+=pdOf(p)});
   // layanan
-  const lay={};dealRecs.forEach(p=>{const k=p.layanan||"Lainnya";lay[k]=lay[k]||{n:0,om:0};lay[k].n++;lay[k].om+=pdOf(p)});
+  const lay={};dealRecs.forEach(p=>{const k=grpOf("layanan",p.layanan)||"Lainnya";lay[k]=lay[k]||{n:0,om:0};lay[k].n++;lay[k].om+=pdOf(p)});
   // keuangan & daftar
   const inv=list.filter(p=>p.invNo&&inR(p.invDate||p.tglDp||String(p.created||"").slice(0,10)));
   const act=list.filter(p=>["prospek","proses"].includes(phase(p)));
