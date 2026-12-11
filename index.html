@@ -3155,7 +3155,7 @@ function invHTML(p){
   // Kalau logo dipakai, nama brand tidak ditulis lagi.
   const useLogo=!!logo;
   const draft=!p.invNo&&!invStage(p),isPaid=!!sub&&sisa<=0&&!draft;
-  const fin=isFinalInv(p),docDate=p.invNo&&p.invDate?p.invDate:fin?(p.tglLunas||p.invDate):(N(p.dp)>0&&p.tglDp)||p.invDate||p.created;
+  const fin=isFinalInv(p),docDate=fin?(p.tglLunas||p.invDate):(N(p.dp)>0&&p.tglDp)||p.invDate||p.created;
   const terms=p.layanan==="Sewa Virtual Office"?"1/1":fin?"2/2":"1/2"; // Sewa VO sekali bayar = 1/1; lainnya proforma = 1/2, invoice (sudah pelunasan) = 2/2
   const fd=s=>s?new Date(s+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"–";
   const fds=s=>new Date(s+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
@@ -3965,7 +3965,7 @@ function fillBankSel(sel,v){const o=bankOpts();if(v&&!o.includes(v))o.unshift(v)
 // Sewa Virtual Office: sekali bayar → selalu INVOICE (tanpa proforma)
 const isFinalInv=p=>{if(p&&p.layanan==="Sewa Virtual Office")return true;const m=money(p);return m.gross>0&&m.bayar>0&&m.sisa<=0};
 const docName=p=>isFinalInv(p)?"Invoice":"Proforma";
-function payDateInv(p){if(p.invNo&&p.invDate)return; /* nomor sudah terbit: tanggal invoice dikunci supaya bulan nomor = bulan tanggal */ if(isFinalInv(p)&&p.tglLunas)p.invDate=p.tglLunas;else if(N(p.dp)>0&&p.tglDp)p.invDate=p.tglDp}
+function payDateInv(p){if(isFinalInv(p)&&p.tglLunas)p.invDate=p.tglLunas;else if(N(p.dp)>0&&p.tglDp)p.invDate=p.tglDp}
 function payKind(p){const ph=phase(p);if(!["prospek","proses"].includes(ph))return "";if(!hasDp(p))return curStep(p)<=0?"dp":"";return pdOf(p)&&money(p).sisa>0?"lunas":""}
 function payBtn(p,cls){const k=payKind(p);return k?`<button class="${cls}" type="button" data-pay="${k}" data-id="${p.id}">${k==="dp"?"DP masuk":"Pelunasan"}</button>`:""}
 let payId=null,payMode="dp";

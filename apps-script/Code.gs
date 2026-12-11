@@ -285,6 +285,14 @@ function batch(token, ops) {
           const stage = PROC.some(x => st.indexOf(x) >= 0);
           o.invNo = old || (o.invBrand && stage ? nextInvNo_(sh, o, brands, tz) : '');
         }
+        // invoice sudah dilunasi: tanggal invoice = tanggal pelunasan, dan bulan di nomor ikut bulan pelunasan
+        if (o.invBrand && String(o.invNo || '').trim() && o.tglLunas && Number(o.lunas) > 0) {
+          const tl = adsIso_(o.tglLunas, tz) || String(o.tglLunas).slice(0, 10);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(tl)) {
+            o.invDate = tl;
+            if (String(o.invNo).indexOf('/' + tl.slice(0, 4) + '/' + tl.slice(5, 7) + '/') < 0) o.invNo = nextInvNo_(sh, o, brands, tz);
+          }
+        }
         // data baru berlabel "Prospek Baru" tapi nomor WA-nya sudah pernah tercatat -> jadi "Prospek Lama"
         let stOut = null;
         // sumber repeat (mis. Corepeat, Vorepeat) -> status otomatis "Repeat", bukan Prospek Baru/Lama
@@ -740,7 +748,7 @@ function toRow_(o, ex) {
   if (st.indexOf('Lunas') >= 0 && mo.gross && mo.sisa > 0) {
     const tz = Session.getScriptTimeZone(), t = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
     o = Object.assign({}, o, { lunas: (Number(o.lunas) || 0) + mo.sisa, tglLunas: o.tglLunas ? adsIso_(o.tglLunas, tz) || t : t });
-    if (!String(o.invNo || '').trim() || !o.invDate) o.invDate = o.tglLunas; // nomor sudah terbit: tanggal invoice tidak dipindah
+    if (!String(o.invNo || '').trim() || !o.invDate || o.invDate < o.tglLunas) o.invDate = o.tglLunas;
     mo = money_(o);
   }
   const x = Object.assign({}, o, mo.items ? { invItems: mo.items } : {}, {
